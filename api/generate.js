@@ -1,133 +1,78 @@
-function buildScenes() {
-  const totalScenes = Math.max(1, Math.ceil(S.dur / S.sceneDur));
-  const panelsPerScene = S.subMode === "auto" ? (S.sceneDur >= 10 ? 4 : 2) : Number(S.subMode);
-  const totalPanels = totalScenes * panelsPerScene;
+export default async function handler(req, res) {
+  res.setHeader("Content-Type", "application/json; charset=utf-8");
 
-  const title = (($("sbTitle") && $("sbTitle").value) || "").trim();
-  const subject = (($("subject") && $("subject").value) || "").trim();
-  const rawScript = (($("script") && $("script").value) || "").trim();
+  if (req.method !== "POST") {
+    return res.status(405).json({ error: "Gunakan metode POST." });
+  }
 
-  const charName = ((S.refs && S.refs.char1Name) || "").trim();
-  const propName = ((S.refs && S.refs.propName) || "").trim();
-  const bgName = ((S.refs && S.refs.bgName) || "").trim();
+  try {
+    const accountId = (process.env.CLOUDFLARE_ACCOUNT_ID || "").trim();
+    const apiToken = (process.env.CLOUDFLARE_API_TOKEN || "").trim();
 
-  const charRef = (S.refs && S.refs.char1)
-    ? `${charName || "karakter sesuai foto upload"} (mengikuti referensi gambar karakter)`
-    : charName;
-  const propRef = (S.refs && S.refs.prop)
-    ? `${propName || subject || "produk sesuai foto upload"} (mengikuti referensi gambar produk)`
-    : propName;
-  const bgRef = (S.refs && S.refs.bg)
-    ? `${bgName || "latar sesuai foto upload"} (mengikuti referensi gambar latar)`
-    : bgName;
+    if (!accountId || !apiToken) {
+      return res.status(500).json({
+        error: "CLOUDFLARE_ACCOUNT_ID atau CLOUDFLARE_API_TOKEN belum diatur di Vercel."
+      });
+    }
 
-  const lines = rawScript
-    ? rawScript.split(/\n+|[.!?]+/).map((s) => s.trim()).filter(Boolean)
-    : [];
+    let body = req.body;
+    if (typeof body === "string") {
+      body = body ? JSON.parse(body) : {};
+    } else if (!body || typeof body !== "object") {
+      body = {};
+    }
 
-  const anchorParts = [
-    title ? `Judul: ${title}` : "",
-    subject ? `Subjek: ${subject}` : "",
-    charRef ? `Karakter: ${charRef}` : "",
-    propRef ? `Produk: ${propRef}` : "",
-    bgRef ? `Latar: ${bgRef}` : ""
-  ].filter(Boolean);
+    const prompt = typeof body.prompt === "string" ? body.prompt.trim() : "";
+    const aspect = typeof body.aspect === "string" ? body.aspect.trim() : "9:16";
 
-  const fallbackTopic = [title, subject].filter(Boolean).join(" - ") || "konsep storyboard";
-  const shots = ["Wide Shot", "Medium Shot", "Close-Up", "Medium Shot", "Detail Shot", "Closing Shot"];
+    if (!prompt) {
+      return res.status(400).json({ error: "Prompt tidak boleh kosong." });
+    }
 
-  S.scenes = Array.from({ length: totalScenes }, (_, scIdx) => {
-    const isFirst = scIdx === 0;
-    const isLast = scIdx === totalScenes - 1;
-    const phase = totalScenes === 1
-      ? "Alur penuh"
-      : isFirst
-        ? "Awal cerita"
-        : isLast
-          ? "Akhir cerita"
-          : `Bagian ${scIdx + 1}/${totalScenes}`;
+    const finalPrompt = `${prompt.slice(0, 1600)}\nAspect ratio: ${aspect}.`;
+    const model = "@cf/black-forest-labs/flux-1-schnell";
+    const endpoint = `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(accountId)}/ai/run/${model}`;
 
-    const panels = Array.from({ length: panelsPerScene }, (__, pIdx) => {
-      const globalIdx = scIdx * panelsPerScene + pIdx;
-      const hasLine = lines.length > 0;
-      const lineText = hasLine
-        ? lines[globalIdx % lines.length]
-        : `${fallbackTopic} — bagian ${globalIdx + 1} dari ${totalPanels}`;
-
-      const extraNote = (hasLine && globalIdx >= lines.length)
-        ? ` (lanjutan detail ke-${Math.floor(globalIdx / lines.length) + 1})`
-        : "";
-
-      const desc = [
-        `[${phase}] ${lineText}${extraNote}`,
-        ...anchorParts
-      ].join(" | ");
-
-      const vo = hasLine
-        ? (globalIdx < lines.length ? lineText : `${lineText}${extraNote}`)
-        : `${fallbackTopic}, bagian ${globalIdx + 1}.`;
-
-      return {
-        shot: shots[globalIdx % shots.length],
-        rawLine: lineText,
-        desc,
-        vo
-      };
+    const cfRes = await fetch(endpoint, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiToken}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ prompt: finalPrompt })
     });
 
-    const durThisScene = Math.min(S.sceneDur, Math.max(4, S.dur - scIdx * S.sceneDur));
-    return {
-      durSec: durThisScene,
-      phase,
-      panels,
-      vo: panels.map((p) => p.vo).join(" "),
-      resultImg: null,
-      genState: "idle",
-      genError: "",
-      showPrompt: false
-    };
-  });
-}
+    const contentType = (cfRes.headers.get("content-type") || "").toLowerCase();
 
-function buildScenePrompt(sc, scIdx) {
-  const fmtObj = FMTS[S.fmt];
-  const [cols, rows] = fmtObj.grid[sc.panels.length] || [2, 2];
-  const st = STYLES[S.style];
+    if (!cfRes.ok) {
+      const errText = await cfRes.text().catch(() => "");
+      return res.status(cfRes.status).json({
+        error: `Cloudflare error (${cfRes.status}): ${errText.slice(0, 260)}`
+      });
+    }
 
-  const title = (($("sbTitle") && $("sbTitle").value) || "").trim();
-  const subject = (($("subject") && $("subject").value) || "").trim();
-  const rawScript = (($("script") && $("script").value) || "").trim();
+    if (contentType.includes("application/json")) {
+      const json = await cfRes.json().catch(() => null);
+      const img = json?.result?.image ?? json?.image ?? null;
+      if (typeof img === "string" && img.length > 0) {
+        const dataUrl = img.startsWith("data:") ? img : `data:image/png;base64,${img}`;
+        return res.status(200).json({ image: dataUrl });
+      }
+      return res.status(502).json({
+        error: "Respons JSON Cloudflare tidak berisi field gambar."
+      });
+    }
 
-  const refSpecs = [];
-  if (S.refs && S.refs.char1) {
-    refSpecs.push(`Character image uploaded (${(S.refs.char1Name || "").trim() || "subject person"}): keep consistent appearance across all panels.`);
+    const arrBuf = await cfRes.arrayBuffer();
+    const base64 = Buffer.from(arrBuf).toString("base64");
+    const mime = contentType.includes("jpeg") || contentType.includes("jpg")
+      ? "image/jpeg"
+      : "image/png";
+
+    return res.status(200).json({ image: `data:${mime};base64,${base64}` });
+  } catch (err) {
+    return res.status(500).json({
+      error: `Handler error: ${err && err.message ? err.message : String(err)}`
+    });
   }
-  if (S.refs && S.refs.prop) {
-    refSpecs.push(`Product/object image uploaded (${(S.refs.propName || "").trim() || subject || "main product"}): keep consistent packaging/shape across all panels.`);
-  }
-  if (S.refs && S.refs.bg) {
-    refSpecs.push(`Background image uploaded (${(S.refs.bgName || "").trim() || "scene setting"}): keep consistent environment across all panels.`);
-  }
-
-  const prevScenes = scIdx > 0
-    ? S.scenes.slice(0, scIdx).map((prev, i) => `Scene ${i + 1}: ${prev.panels.map((p) => p.rawLine).join(" -> ")}`).join(" || ")
-    : "";
-
-  const panelLines = sc.panels.map((p, idx) =>
-    `Panel ${idx + 1} (${p.shot}): ${p.desc}`
-  ).join("\n");
-
-  return [
-    `Create a clean ${cols}x${rows} storyboard grid (${sc.panels.length} distinct equal panels) in ${S.fmt} aspect ratio with thin borders, reading left-to-right, top-to-bottom.`,
-    title ? `Storyboard Title: ${title}` : "",
-    subject ? `Main Subject / Product: ${subject}` : "",
-    rawScript ? `User Storyboard Script: ${rawScript}` : "",
-    `Scene ${scIdx + 1} of ${S.scenes.length} (${sc.phase}).`,
-    refSpecs.length ? `Uploaded Reference Guides:\n${refSpecs.join("\n")}` : "",
-    prevScenes ? `Do NOT repeat earlier scenes (${prevScenes}). Move forward to new moments:` : "Follow this exact storyboard progression:",
-    panelLines,
-    `Style: ${st.p}.`,
-    `STRICT RULE: NO text, NO words, NO letters, NO numbers, NO captions, NO UI buttons, NO watermarks inside any panel.`,
-    `Negative prompt: ${st.x}, text, letters, words, captions, watermarks`
-  ].filter(Boolean).join("\n");
 }
