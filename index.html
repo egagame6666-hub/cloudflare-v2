@@ -2,1538 +2,724 @@
 <html lang="id" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Storyboard Builder Studio</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;500;600;700;800&display=swap">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Storyboard Studio — Even Grid &amp; Social Aspect Ratios</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;700;800&display=swap">
 <style>
   :root {
-    --bg: #f1f5f9;
-    --card: #ffffff;
-    --card-alt: #f8fafc;
-    --ink: #0f172a;
-    --mute: #64748b;
-    --line: #e2e8f0;
-    --acc: #0f766e;
-    --acc-soft: rgba(15, 118, 110, 0.12);
-    --acc-ink: #ffffff;
-    --badge: #f59e0b;
-    --badge-ink: #0f172a;
-    --ok: #059669;
-    --warn: #d97706;
-    --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
-  }
-  :root[data-theme="dark"] {
-    --bg: #0b1015;
-    --card: #131b24;
-    --card-alt: #1a2430;
-    --ink: #f1f5f9;
-    --mute: #94a3b8;
-    --line: #263241;
-    --acc: #2dd4bf;
-    --acc-soft: rgba(45, 212, 191, 0.14);
-    --acc-ink: #05221e;
-    --badge: #fbbf24;
-    --badge-ink: #0f172a;
-    --ok: #34d399;
+    --bg: #0b1015; --card: #131b24; --card-alt: #1a2430;
+    --ink: #f1f5f9; --mute: #94a3b8; --line: #263241;
+    --acc: #2dd4bf; --acc-soft: rgba(45, 212, 191, 0.14); --acc-ink: #05221e;
     --warn: #fbbf24;
-    --shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
-  }
-  html {
-    scroll-padding-top: env(safe-area-inset-top, 0px);
-    color-scheme: light dark;
   }
   * { box-sizing: border-box; }
   body {
-    margin: 0;
-    padding-top: env(safe-area-inset-top, 0px);
-    padding-bottom: env(safe-area-inset-bottom, 0px);
-    background: var(--bg);
-    color: var(--ink);
-    font: 15px/1.55 "Bricolage Grotesque", system-ui, -apple-system, sans-serif;
-    transition: background 0.2s ease, color 0.2s ease;
-    overflow-x: hidden;
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 15px/1.5 "Bricolage Grotesque", system-ui, sans-serif;
   }
-  main {
-    max-width: 1240px;
-    margin: 0 auto;
-    padding: 22px 16px 60px;
-  }
+  main { max-width: 1240px; margin: 0 auto; padding: 20px 16px 60px; }
+  .topbar { margin-bottom: 18px; }
+  h1 { margin: 0; font-size: 1.45rem; font-weight: 800; }
+  .sub { font-size: 0.84rem; color: var(--mute); }
 
-  .topbar {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 16px;
-    margin-bottom: 22px;
-    flex-wrap: wrap;
-  }
-  .brand { display: flex; align-items: center; gap: 12px; }
-  .logo {
-    width: 42px; height: 42px; border-radius: 12px;
-    background: linear-gradient(135deg, var(--acc), #f59e0b);
-    display: grid; place-items: center; color: #091316;
-    font-weight: 800; font-size: 1.15rem; letter-spacing: -0.03em;
-    box-shadow: 0 4px 14px rgba(45, 212, 191, 0.25); flex: none;
-  }
-  h1 { font-size: 1.65rem; font-weight: 800; margin: 0; letter-spacing: -0.02em; }
-  .sub { color: var(--mute); margin: 3px 0 0; max-width: 68ch; font-size: 0.9rem; }
-
-  .wrap { display: grid; gap: 20px; grid-template-columns: 1fr; }
-  @media (min-width: 960px) {
-    .wrap { grid-template-columns: 1.02fr 0.98fr; align-items: start; }
-    .sticky-col { position: sticky; top: 16px; }
+  .layout { display: grid; grid-template-columns: 1fr; gap: 20px; }
+  @media (min-width: 980px) {
+    .layout { grid-template-columns: 1fr 1.05fr; align-items: start; }
+    .sticky { position: sticky; top: 16px; }
   }
 
   .card {
     background: var(--card); border: 1px solid var(--line);
-    border-radius: 16px; padding: 18px; margin-bottom: 16px; box-shadow: var(--shadow);
+    border-radius: 16px; padding: 18px; margin-bottom: 16px;
   }
   .card-head {
     display: flex; justify-content: space-between; align-items: center;
-    margin-bottom: 12px; gap: 10px; flex-wrap: wrap;
+    gap: 10px; margin-bottom: 12px; flex-wrap: wrap;
   }
-  .step-badge { display: inline-flex; align-items: center; gap: 8px; font-size: 1rem; font-weight: 700; margin: 0; }
-  .step-num {
+  .title-row { display: flex; align-items: center; gap: 8px; font-size: 1rem; font-weight: 700; margin: 0; }
+  .badge {
     width: 24px; height: 24px; border-radius: 7px;
     background: var(--acc-soft); color: var(--acc);
     display: grid; place-items: center; font-size: 0.82rem; font-weight: 800;
   }
 
-  label.l { display: block; font-size: 0.82rem; font-weight: 600; color: var(--mute); margin: 14px 0 6px; }
-  label.l:first-of-type { margin-top: 4px; }
+  label.lbl { display: block; font-size: 0.82rem; font-weight: 600; color: var(--mute); margin: 12px 0 6px; }
   input[type="text"], select, textarea {
     width: 100%; padding: 10px 12px; border: 1px solid var(--line);
-    border-radius: 10px; background: var(--card-alt); color: var(--ink);
-    font: inherit; transition: border-color 0.15s;
+    border-radius: 10px; background: var(--card-alt); color: var(--ink); font: inherit;
   }
-  textarea { min-height: 84px; resize: vertical; }
-  input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible {
-    outline: 2px solid var(--acc); outline-offset: 2px;
-  }
-
-  .main-cats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-  @media (min-width: 560px) { .main-cats { grid-template-columns: repeat(3, 1fr); } }
-  .mcat {
-    padding: 11px 8px; border: 1.5px solid var(--line); border-radius: 12px;
-    background: var(--card-alt); color: var(--ink); font: inherit;
-    font-weight: 700; font-size: 0.88rem; cursor: pointer; text-align: center;
-    transition: all 0.15s ease;
-  }
-  .mcat:hover { border-color: var(--acc); }
-  .mcat[aria-pressed="true"] { background: var(--acc-soft); border-color: var(--acc); color: var(--acc); }
-
-  .sub-trigger {
-    width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 12px;
-    padding: 12px 14px; border: 1.5px solid var(--line); border-radius: 12px;
-    background: var(--card-alt); color: var(--ink); font: inherit; cursor: pointer; text-align: left;
-    transition: border-color 0.15s, background 0.15s;
-  }
-  .sub-trigger:hover { border-color: var(--acc); background: var(--acc-soft); }
-  .sub-trigger-info { display: flex; flex-direction: column; gap: 2px; }
-  .sub-trigger-title { font-weight: 700; font-size: 0.92rem; }
-  .sub-trigger-desc { font-size: 0.76rem; color: var(--mute); }
-  .sub-trigger-pill {
-    flex: none; padding: 5px 10px; border-radius: 8px;
-    background: var(--acc); color: var(--acc-ink); font-size: 0.76rem; font-weight: 700;
-  }
-
-  .modal-backdrop {
-    position: fixed; inset: 0; z-index: 999; background: rgba(5, 10, 16, 0.72);
-    backdrop-filter: blur(5px); display: flex; align-items: center; justify-content: center; padding: 16px;
-  }
-  .modal-backdrop[hidden] { display: none; }
-  .modal-card {
-    width: 100%; max-width: 480px; max-height: 82vh; background: var(--card);
-    border: 1.5px solid var(--line); border-radius: 18px;
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55); display: flex; flex-direction: column; overflow: hidden;
-  }
-  .modal-head {
-    padding: 15px 16px 12px; border-bottom: 1px solid var(--line);
-    display: flex; justify-content: space-between; align-items: center; gap: 10px;
-  }
-  .modal-title { font-size: 1rem; font-weight: 800; margin: 0; }
-  .modal-close {
-    width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--line);
-    background: var(--card-alt); color: var(--ink); font-size: 1rem; font-weight: 800;
-    cursor: pointer; display: grid; place-items: center;
-  }
-  .modal-search-box { padding: 10px 16px; border-bottom: 1px solid var(--line); background: var(--card-alt); }
-  .modal-scroll-list { padding: 10px 16px 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
-  .sub-option {
-    width: 100%; padding: 11px 13px; border: 1.5px solid var(--line); border-radius: 12px;
-    background: var(--card-alt); color: var(--ink); font: inherit; text-align: left; cursor: pointer;
-    display: flex; justify-content: space-between; align-items: center; gap: 10px;
-  }
-  .sub-option:hover { border-color: var(--acc); }
-  .sub-option[aria-selected="true"] { border-color: var(--acc); background: var(--acc-soft); }
-  .sub-opt-main { display: flex; flex-direction: column; gap: 2px; }
-  .sub-opt-name { font-weight: 700; font-size: 0.9rem; }
-  .sub-opt-meta { font-size: 0.75rem; color: var(--mute); }
-  .sub-opt-check {
-    flex: none; padding: 3px 8px; border-radius: 6px;
-    background: var(--acc); color: var(--acc-ink); font-size: 0.72rem; font-weight: 800;
-  }
-
-  .chips { display: flex; flex-wrap: wrap; gap: 7px; }
-  .chip {
-    padding: 7px 12px; border: 1px solid var(--line); border-radius: 999px;
-    background: var(--card-alt); color: var(--ink); font: inherit;
-    font-size: 0.83rem; font-weight: 500; cursor: pointer;
-  }
-  .chip:hover { border-color: var(--acc); }
-  .chip[aria-pressed="true"] { background: var(--acc); color: var(--acc-ink); border-color: var(--acc); font-weight: 600; }
-
-  .ref-section { margin-top: 16px; padding-top: 14px; border-top: 1px dashed var(--line); }
-  .ref-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-  @media (max-width: 600px) { .ref-grid { grid-template-columns: 1fr; } }
-  .ref-box {
-    background: var(--card-alt); border: 1.5px dashed var(--line); border-radius: 12px;
-    padding: 10px; display: flex; flex-direction: column; gap: 7px;
-  }
-  .ref-box-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
-  .ref-box-title { font-size: 0.78rem; font-weight: 700; }
-  .upload-slot {
-    position: relative; height: 74px; border-radius: 9px; border: 1px solid var(--line);
-    background: var(--card); display: flex; flex-direction: column; align-items: center;
-    justify-content: center; text-align: center; cursor: pointer; overflow: hidden;
-    padding: 6px; font-size: 0.73rem; color: var(--mute);
-  }
-  .upload-slot:hover { border-color: var(--acc); color: var(--acc); }
-  .upload-slot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  .upload-clear {
-    padding: 2px 7px; border-radius: 6px; border: 1px solid var(--line);
-    background: var(--card); color: var(--warn); font-size: 0.7rem; font-weight: 800; cursor: pointer;
-  }
-  .ref-name-input { padding: 6px 8px !important; font-size: 0.78rem !important; border-radius: 8px !important; }
-
-  .styles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; }
-  @media (min-width: 560px) { .styles { grid-template-columns: repeat(3, 1fr); } }
-  .st {
-    border: 1.5px solid var(--line); border-radius: 12px; padding: 0;
-    background: var(--card-alt); color: var(--ink); font: inherit; cursor: pointer;
-    overflow: hidden; text-align: left; transition: transform 0.12s ease, border-color 0.15s ease;
-  }
-  .st:hover { transform: translateY(-2px); border-color: var(--acc); }
-  .st i { display: block; height: 34px; }
-  .st span { display: block; padding: 7px 9px; font-size: 0.8rem; font-weight: 700; line-height: 1.25; }
-  .st[aria-pressed="true"] { border-color: var(--acc); box-shadow: 0 0 0 1px var(--acc); }
-
-  input[type="range"] { width: 100%; accent-color: var(--acc); cursor: pointer; }
-  .row-inline { display: flex; justify-content: space-between; align-items: baseline; }
+  textarea { min-height: 88px; resize: vertical; }
   .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  @media (max-width: 520px) { .two-col { grid-template-columns: 1fr; } }
+  @media (max-width: 540px) { .two-col { grid-template-columns: 1fr; } }
 
-  .sb-header {
-    background: var(--card-alt); border: 1.5px solid var(--line); border-radius: 12px;
-    padding: 12px 14px; margin-bottom: 14px;
+  .ref-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  @media (max-width: 620px) { .ref-grid { grid-template-columns: 1fr; } }
+  .ref-card {
+    background: var(--card-alt); border: 1.5px dashed var(--line);
+    border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 6px;
   }
-  .sb-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
-  .tag {
-    font-size: 0.7rem; font-weight: 700; padding: 3px 8px; border-radius: 6px;
-    background: var(--acc-soft); color: var(--acc); text-transform: uppercase; letter-spacing: 0.03em;
+  .ref-top { display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; font-weight: 700; }
+  .dropzone {
+    position: relative; height: 84px; border-radius: 8px; border: 1px solid var(--line);
+    background: var(--card); display: flex; flex-direction: column; align-items: center;
+    justify-content: center; cursor: pointer; overflow: hidden; font-size: 0.75rem; color: var(--mute);
   }
-  .tag.style-tag { color: #ffffff; }
-  .sb-title-preview { font-size: 1.1rem; font-weight: 800; margin: 0; line-height: 1.3; }
-  .ref-strip { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
-  .ref-pill {
-    display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px 3px 4px;
-    border-radius: 999px; background: var(--card); border: 1px solid var(--line);
-    font-size: 0.72rem; font-weight: 600;
+  .dropzone:hover { border-color: var(--acc); color: var(--acc); }
+  .dropzone img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .ref-tag {
+    position: absolute; bottom: 4px; left: 4px; background: rgba(11,16,21,0.85);
+    color: var(--acc); font-size: 0.65rem; font-weight: 700; padding: 2px 6px; border-radius: 5px;
   }
-  .ref-pill img { width: 20px; height: 20px; border-radius: 50%; object-fit: cover; }
-
-  .scenes-stack { display: flex; flex-direction: column; gap: 18px; }
-  .scene-unit {
-    background: var(--card-alt); border: 1.5px solid var(--line); border-radius: 14px;
-    padding: 14px; display: flex; flex-direction: column; gap: 12px;
-  }
-  .scene-unit-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .scene-unit-title { display: flex; align-items: center; gap: 8px; font-size: 0.92rem; font-weight: 800; flex-wrap: wrap; }
-  .scene-pill {
-    padding: 3px 9px; border-radius: 7px; background: var(--badge);
-    color: var(--badge-ink); font-size: 0.78rem; font-weight: 800;
-  }
-  .scene-submeta { font-size: 0.78rem; color: var(--mute); font-weight: 600; }
-  .scene-dur-badge {
-    font-size: 0.74rem; font-weight: 700; padding: 4px 9px; border-radius: 8px;
-    background: var(--card); border: 1px solid var(--line); color: var(--mute);
+  .btn-del {
+    background: var(--card); border: 1px solid var(--line); color: var(--warn);
+    border-radius: 6px; padding: 2px 7px; font-size: 0.7rem; font-weight: 700; cursor: pointer;
   }
 
-  .sheet-wrap { position: relative; width: 100%; overflow-x: auto; }
-  .cohesive-grid {
-    margin: 0 auto; display: grid; gap: 5px; padding: 5px;
-    background: #070b10; border-radius: 10px; width: 100%;
-    border: 1.5px solid var(--line); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+  .styles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  @media (max-width: 540px) { .styles { grid-template-columns: repeat(2, 1fr); } }
+  .style-btn {
+    border: 1.5px solid var(--line); border-radius: 10px; padding: 9px 10px;
+    background: var(--card-alt); color: var(--ink); font: inherit; font-size: 0.8rem;
+    font-weight: 700; cursor: pointer; text-align: left;
   }
-  .sub-cell {
-    position: relative; border-radius: 6px; padding: 8px; min-height: 112px;
-    display: flex; flex-direction: column; justify-content: space-between;
-    color: #ffffff; overflow: hidden;
-  }
-  .panel-art { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.34; pointer-events: none; }
-  .panel-bg-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.38; pointer-events: none; }
-  .sub-cell-top { position: relative; z-index: 1; display: flex; justify-content: space-between; align-items: center; gap: 4px; }
-  .sub-num {
-    width: 24px; height: 24px; border-radius: 6px; background: #ffffff; color: #090d16;
-    font-weight: 800; font-size: 0.82rem; display: grid; place-items: center;
-  }
-  .sub-time {
-    font-size: 0.64rem; font-weight: 700; padding: 2px 6px; border-radius: 5px;
-    background: rgba(0, 0, 0, 0.62);
-  }
-  .panel-avatars { position: relative; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-top: 8px; }
-  .avatar-chip {
-    display: inline-flex; align-items: center; gap: 5px; padding: 2px 7px 2px 2px;
-    border-radius: 999px; background: rgba(15, 23, 42, 0.74);
-    font-size: 0.67rem; font-weight: 700; border: 1px solid rgba(255, 255, 255, 0.22);
-  }
-  .avatar-chip img { width: 20px; height: 20px; border-radius: 50%; object-fit: cover; }
-  .speaker-badge {
-    font-size: 0.65rem; font-weight: 800; padding: 2px 7px; border-radius: 6px;
-    text-transform: uppercase; letter-spacing: 0.03em;
-  }
-  .speaker-host { background: #38bdf8; color: #082f49; }
-  .speaker-guest { background: #fb7185; color: #4c0519; }
-  .asmr-tag {
-    position: relative; z-index: 1; margin-top: 6px; font-size: 0.67rem; font-weight: 700;
-    color: #fde68a; background: rgba(15, 23, 42, 0.76); padding: 3px 7px; border-radius: 6px; align-self: flex-start;
-  }
-  .sub-action {
-    position: relative; z-index: 1; margin-top: 10px; font-size: 0.72rem; line-height: 1.28;
-    background: rgba(0, 0, 0, 0.68); padding: 5px 7px; border-radius: 6px;
-  }
+  .style-btn[aria-pressed="true"] { border-color: var(--acc); background: var(--acc-soft); color: var(--acc); }
 
-  .scene-vo-card {
-    background: var(--card); border: 1px solid var(--line); border-radius: 10px;
-    padding: 10px; display: flex; flex-direction: column; gap: 6px;
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    padding: 8px 13px; border: 1px solid var(--line); border-radius: 999px;
+    background: var(--card-alt); color: var(--ink); font: inherit; font-size: 0.8rem; cursor: pointer;
   }
-  .vo-label-row { display: flex; justify-content: space-between; align-items: center; font-size: 0.73rem; font-weight: 700; color: var(--mute); }
-  .vo-input {
-    width: 100%; min-height: 56px; padding: 8px 10px; font-size: 0.82rem; line-height: 1.4;
-    border-radius: 8px; border: 1px solid var(--line); background: var(--card-alt); color: var(--ink); resize: vertical;
-  }
-  .word-stat { font-size: 0.72rem; font-weight: 600; color: var(--ok); }
-  .word-stat.over { color: var(--warn); }
+  .chip[aria-pressed="true"] { background: var(--acc); color: var(--acc-ink); border-color: var(--acc); font-weight: 700; }
 
-  .scene-action-bar {
-    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;
-    padding-top: 10px; border-top: 1px dashed var(--line);
-  }
-  @media (min-width: 640px) { .scene-action-bar { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-  .scene-action-bar .btn { width: 100%; min-height: 36px; padding: 7px 9px; font-size: 0.75rem; line-height: 1.25; }
-
-  .meta { font-size: 0.8rem; color: var(--mute); text-align: center; margin-top: 10px; }
-
-  pre {
-    white-space: pre-wrap; word-break: break-word; background: var(--card-alt);
-    border: 1px solid var(--line); border-radius: 10px; padding: 12px;
-    font: 0.78rem/1.45 ui-monospace, Menlo, monospace; max-height: 220px; overflow: auto; margin: 0;
-  }
   .btn {
-    padding: 10px 15px; border: 0; border-radius: 10px; background: var(--acc);
-    color: var(--acc-ink); font: inherit; font-size: 0.88rem; font-weight: 700;
+    padding: 10px 14px; border: 0; border-radius: 10px; background: var(--acc);
+    color: var(--acc-ink); font: inherit; font-size: 0.85rem; font-weight: 700;
     cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   }
-  .btn:hover:not(:disabled) { opacity: 0.92; }
-  .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
   .btn.alt { background: var(--card-alt); color: var(--ink); border: 1px solid var(--line); }
-  .btn.flow { background: linear-gradient(135deg, #2563eb, #7c3aed); color: #ffffff; }
-  .btn.sm { padding: 7px 11px; font-size: 0.78rem; border-radius: 8px; }
-  .btns { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-  .stat { font-size: 0.84rem; color: var(--acc); margin-top: 8px; min-height: 1.2em; font-weight: 500; }
-  .stat.err { color: var(--warn); }
+  .btn.sm { padding: 7px 11px; font-size: 0.78rem; }
+  .status { font-size: 0.84rem; color: var(--acc); margin-top: 8px; min-height: 1.2em; }
+  .status.err { color: var(--warn); }
 
-  .auth { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-  .auth-note { font-size: 0.82rem; color: var(--mute); }
-  .gen-result { display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--line); object-fit: cover; margin: 0 auto; }
-  .gen-overlay { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(11, 16, 21, 0.62); color: #fff; font-weight: 700; border-radius: 12px; }
-  .gen-error { margin-top: 6px; color: var(--warn); font-size: 0.82rem; font-weight: 600; }
+  .scenes { display: flex; flex-direction: column; gap: 18px; }
+  .scene-box {
+    background: var(--card-alt); border: 1.5px solid var(--line);
+    border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .scene-top { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 0.9rem; gap: 8px; flex-wrap: wrap; }
+  .pill { background: var(--warn); color: #0f172a; padding: 2px 9px; border-radius: 6px; font-size: 0.78rem; font-weight: 800; }
+
+  .visual-stage { position: relative; width: 100%; }
+  .panel-grid {
+    margin: 0 auto; display: grid; gap: 8px; padding: 8px;
+    background: #070b10; border-radius: 12px; border: 1px solid var(--line);
+    grid-auto-rows: 1fr;
+  }
+  .panel-tile {
+    position: relative; overflow: hidden;
+    background: linear-gradient(150deg, #1e293b, #0f172a);
+    border: 1px solid #2d3c4f; border-radius: 8px; padding: 10px;
+    height: 100%; min-height: 165px;
+    display: flex; flex-direction: column; justify-content: space-between; gap: 6px;
+  }
+  .tile-bg {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: cover; opacity: 0.32; pointer-events: none;
+  }
+  .tile-scrim {
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(11,16,21,0.52) 0%, rgba(11,16,21,0.88) 100%);
+    pointer-events: none;
+  }
+  .tile-body {
+    position: relative; z-index: 2;
+    display: flex; flex-direction: column; justify-content: space-between;
+    height: 100%; gap: 6px;
+  }
+  .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .panel-num {
+    width: 22px; height: 22px; border-radius: 5px; background: #fff; color: #090d16;
+    font-weight: 800; font-size: 0.78rem; display: grid; place-items: center; flex-shrink: 0;
+  }
+  .panel-shot { font-size: 0.68rem; color: var(--acc); font-weight: 700; text-align: right; }
+
+  .fusion-bar {
+    display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+    background: rgba(11,16,21,0.72); padding: 6px; border-radius: 8px;
+    border: 1px solid rgba(45,212,191,0.25);
+  }
+  .fusion-thumb {
+    width: 36px; height: 36px; border-radius: 6px; object-fit: cover;
+    border: 1.5px solid var(--acc); background: #0b1015;
+  }
+  .fusion-plus { font-size: 0.8rem; font-weight: 800; color: var(--warn); }
+  .fusion-txt { font-size: 0.65rem; color: var(--acc); font-weight: 700; }
+
+  .panel-prompt {
+    font-size: 0.7rem; line-height: 1.35; color: #e2e8f0;
+    background: rgba(0,0,0,0.62); padding: 7px; border-radius: 6px;
+  }
+  .generated-img {
+    display: block; width: 100%; border-radius: 12px;
+    border: 1px solid var(--line); object-fit: cover; margin: 0 auto;
+  }
+  .loading-mask {
+    position: absolute; inset: 0; border-radius: 12px;
+    background: rgba(11,16,21,0.84); color: var(--acc);
+    display: grid; place-items: center; font-weight: 800; text-align: center; padding: 12px; z-index: 5;
+  }
+  .err-msg { color: var(--warn); font-size: 0.8rem; font-weight: 600; }
+  .prompt-box {
+    white-space: pre-wrap; word-break: break-word; background: #0c1219;
+    border: 1px solid var(--line); border-radius: 10px; padding: 10px;
+    font-size: 0.74rem; color: #cbd5e1; max-height: 180px; overflow: auto; margin: 0;
+  }
+  .scene-btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 </style>
 </head>
 <body>
 <main>
   <div class="topbar">
-    <div>
-      <div class="brand">
-        <div class="logo">SB</div>
-        <h1>Storyboard Builder Studio</h1>
-      </div>
-      <p class="sub">Susun storyboard multi-scene berkesinambungan dengan grid proporsional, referensi visual, naskah VO / dialog, serta generate gambar otomatis via Cloudflare Workers AI.</p>
-    </div>
-    <div class="auth">
-      <span class="auth-note">Cloudflare Workers AI</span>
-      <button class="btn alt sm" id="themeBtn" type="button">Mode Terang</button>
-    </div>
+    <h1>Storyboard Studio</h1>
+    <div class="sub">Grid Genap Seragam (2 / 4 Panel) • Rasio Sosmed (TikTok, IG, YouTube) • Referensi Gabungan</div>
   </div>
 
-  <div class="wrap">
+  <div class="layout">
     <div>
       <div class="card">
         <div class="card-head">
-          <h2 class="step-badge"><span class="step-num">1</span> Kategori &amp; Sub-Kategori</h2>
+          <h2 class="title-row"><span class="badge">1</span> Referensi Gambar (Karakter, Produk, Latar)</h2>
         </div>
-        <label class="l">Kategori Utama</label>
-        <div class="main-cats" id="mainCats"></div>
-
-        <label class="l">Sub-Kategori</label>
-        <button type="button" class="sub-trigger" id="openSubModalBtn" aria-haspopup="dialog">
-          <div class="sub-trigger-info">
-            <span class="sub-trigger-title" id="subTriggerTitle">Skincare &amp; Kecantikan</span>
-            <span class="sub-trigger-desc" id="subTriggerDesc">Klik untuk memilih sub-kategori</span>
-          </div>
-          <span class="sub-trigger-pill">Pilih ▾</span>
-        </button>
-
-        <div class="ref-section">
-          <div class="card-head" style="margin-bottom: 8px;">
-            <span style="font-size: 0.86rem; font-weight: 700;">Referensi Visual (Opsional)</span>
-            <span style="font-size: 0.75rem; color: var(--mute);" id="refHint">Karakter, produk/properti, &amp; latar</span>
-          </div>
-          <div class="ref-grid" id="refGrid"></div>
-        </div>
+        <div class="ref-grid" id="refGrid"></div>
       </div>
 
       <div class="card">
         <div class="card-head">
-          <h2 class="step-badge"><span class="step-num">2</span> Judul, Subjek &amp; Ide Script</h2>
+          <h2 class="title-row"><span class="badge">2</span> Judul, Subjek &amp; Skrip Alur Cerita</h2>
         </div>
         <div class="two-col">
           <div>
-            <label class="l" for="sbTitle">Judul Storyboard</label>
-            <input type="text" id="sbTitle" placeholder="Contoh: Solusi Kulit Kusam dalam 7 Hari">
+            <label class="lbl" for="sbTitle">Judul Storyboard</label>
+            <input type="text" id="sbTitle" placeholder="Contoh: Review Serum Wajah">
           </div>
           <div>
-            <label class="l" for="subject">Subjek / Produk Utama</label>
-            <input type="text" id="subject" value="botol serum wajah glowing">
+            <label class="lbl" for="subject">Subjek / Produk Utama</label>
+            <input type="text" id="subject" placeholder="Contoh: botol serum wajah">
           </div>
         </div>
-
-        <label class="l" for="voTone">Gaya Bahasa / Tone VO</label>
-        <select id="voTone">
-          <option value="affiliate">Antusias Affiliate</option>
-          <option value="storytelling">Storytelling Hangat</option>
-          <option value="edukatif">Edukatif Jelas</option>
-          <option value="sinematik">Dramatis Sinematik</option>
-          <option value="asmr">Bisikan ASMR Lembut</option>
-          <option value="podcast">Obrolan Santai Podcast</option>
-        </select>
-
-        <label class="l" for="script">Ide / Script Singkat</label>
-        <textarea id="script" placeholder="Tulis alur cerita berurutan (pisahkan adegan dengan titik, koma, atau baris baru)."></textarea>
-
-        <div class="btns" style="margin-top: 12px;">
-          <button class="btn" id="genBtn" type="button">Generate Judul &amp; Storyboard</button>
+        <label class="lbl" for="script">Skrip / Alur Cerita Sederhana</label>
+        <textarea id="script" placeholder="Contoh: buka kemasan serum, teteskan ke telapak tangan, oleskan ke wajah, kulit tampak segar bercahaya"></textarea>
+        <div style="margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap;">
+          <button class="btn" id="buildBtn" type="button">Sinkronkan Pratinjau &amp; Prompt</button>
         </div>
-        <div class="stat" id="stat"></div>
+        <div class="status" id="status"></div>
       </div>
 
       <div class="card">
         <div class="card-head">
-          <h2 class="step-badge"><span class="step-num">3</span> Style Visual (<span id="styleCatLabel">Affiliate</span>)</h2>
+          <h2 class="title-row"><span class="badge">3</span> Gaya Visual</h2>
         </div>
         <div class="styles" id="styles"></div>
       </div>
 
       <div class="card">
         <div class="card-head">
-          <h2 class="step-badge"><span class="step-num">4</span> Format, Durasi &amp; Grid Scene</h2>
+          <h2 class="title-row"><span class="badge">4</span> Rasio Sosmed &amp; Ukuran Grid Genap</h2>
         </div>
-        <label class="l">Rasio Aspek</label>
+        <label class="lbl">Platform &amp; Rasio Aspek Sosmed</label>
         <div class="chips" id="fmts"></div>
 
-        <div class="two-col" style="margin-top: 8px;">
+        <div class="two-col" style="margin-top: 10px;">
           <div>
-            <div class="row-inline"><label class="l" for="dur">Total Durasi Video</label><b id="durv"></b></div>
-            <input type="range" id="dur" min="10" max="60" step="5" value="30">
+            <label class="lbl" for="dur">Total Durasi: <b id="durLabel">20 dtk</b></label>
+            <input type="range" id="dur" min="10" max="60" step="10" value="20" style="width:100%; accent-color:var(--acc);">
           </div>
           <div>
-            <label class="l" for="sceneDur">Durasi per Scene</label>
-            <select id="sceneDur">
-              <option value="6">6 detik / scene</option>
-              <option value="8">8 detik / scene</option>
-              <option value="10" selected>10 detik / scene</option>
-              <option value="12">12 detik / scene</option>
+            <label class="lbl" for="evenCount">Jumlah Panel per Scene (Selalu Genap)</label>
+            <select id="evenCount">
+              <option value="4" selected>4 Panel Genap (2×2 Seragam)</option>
+              <option value="2">2 Panel Genap (Sejajar Seragam)</option>
             </select>
-          </div>
-        </div>
-
-        <div class="two-col" style="margin-top: 8px;">
-          <div>
-            <label class="l" for="subMode">Panel per Scene (Proporsional)</label>
-            <select id="subMode">
-              <option value="auto" selected>Otomatis proporsional (2 - 6 panel)</option>
-              <option value="2">2 Panel (1×2)</option>
-              <option value="4">4 Panel (2×2)</option>
-              <option value="6">6 Panel (2×3)</option>
-            </select>
-          </div>
-          <div style="display: flex; align-items: flex-end;">
-            <div class="sb-header" style="margin: 0; padding: 8px 11px; width: 100%; font-size: 0.78rem;" id="calcSummary"></div>
           </div>
         </div>
       </div>
     </div>
 
-    <div class="sticky-col">
+    <div class="sticky">
       <div class="card">
         <div class="card-head">
-          <h2 class="step-badge">Pratinjau Storyboard per Scene</h2>
-          <div class="btns">
-            <button class="btn sm" id="genAllBtn" type="button">Generate Semua</button>
-            <button class="btn alt sm" id="saveAllGridsBtn" type="button">Save All Images</button>
-          </div>
+          <h2 class="title-row">Pratinjau Grid &amp; Hasil Generate</h2>
+          <button class="btn sm" id="genAllBtn" type="button">Generate Semua Scene</button>
         </div>
-
-        <div class="sb-header" id="sbHeader">
-          <div class="sb-badges" id="sbBadges"></div>
-          <div class="sb-title-preview" id="sbTitlePreview">Judul Storyboard</div>
-          <div class="ref-strip" id="refStrip"></div>
-        </div>
-
-        <div class="scenes-stack" id="scenesStack"></div>
-        <div class="meta" id="meta"></div>
-      </div>
-
-      <div class="card">
-        <div class="card-head">
-          <h2 class="step-badge">Naskah Voice-Over &amp; Subtitle</h2>
-          <div class="btns">
-            <button class="btn sm" id="cpVo" type="button">Salin Naskah VO</button>
-            <button class="btn alt sm" id="dlSrt" type="button">Download .SRT</button>
-          </div>
-        </div>
-        <pre id="voScript"></pre>
+        <div class="scenes" id="scenesBox"></div>
       </div>
     </div>
   </div>
 </main>
 
-<div class="modal-backdrop" id="subModal" hidden role="dialog" aria-modal="true" aria-labelledby="subModalTitle">
-  <div class="modal-card">
-    <div class="modal-head">
-      <h3 class="modal-title" id="subModalTitle">Pilih Sub-Kategori</h3>
-      <button type="button" class="modal-close" id="closeSubModalBtn" aria-label="Tutup">×</button>
-    </div>
-    <div class="modal-search-box">
-      <input type="text" id="subSearchInput" placeholder="Cari sub-kategori...">
-    </div>
-    <div class="modal-scroll-list" id="subModalList"></div>
-  </div>
-</div>
-
 <script>
 (function () {
-  const BASE_12_SCENES = [
-    { shot: "Close-Up", desc: "Pembuka masalah atau hook visual yang langsung menarik perhatian", vo: "Masalah ini sering banget terjadi tanpa disadari." },
-    { shot: "Medium Shot", desc: "Memperkenalkan subjek/produk utama di lingkungan relevan", vo: "Di sinilah solusi praktis mulai diperkenalkan." },
-    { shot: "Detail Macro", desc: "Zoom detail tekstur, bahan, atau fitur penting subjek", vo: "Perhatikan detail kualitas dan teksturnya dari dekat." },
-    { shot: "Medium Shot", desc: "Langkah awal penggunaan atau interaksi pertama dengan subjek", vo: "Mulai dari langkah pertama yang simpel dan terarah." },
-    { shot: "Close-Up", desc: "Reaksi atau perubahan awal saat proses berjalan", vo: "Perubahan awalnya sudah mulai terlihat jelas." },
-    { shot: "Wide Shot", desc: "Sudut pandang lebih luas memperlihatkan konteks dan suasana", vo: "Suasana dan alurnya tetap terasa natural serta menyatu." },
-    { shot: "Detail Macro", desc: "Pendalaman keunggulan utama atau momen kunci cerita", vo: "Bagian ini jadi pembeda utama dibanding cara lama." },
-    { shot: "Medium Shot", desc: "Penerapan lanjutan secara konsisten dan meyakinkan", vo: "Dipakai rutin pun tetap nyaman dan konsisten." },
-    { shot: "Close-Up", desc: "Hasil nyata atau titik balik yang ditunggu penonton", vo: "Hasil akhirnya tampil jauh lebih rapi dan meyakinkan." },
-    { shot: "Wide Shot", desc: "Gambaran menyeluruh setelah proses selesai dilakukan", vo: "Semua bagian kini terhubung dengan mulus." },
-    { shot: "Medium Shot", desc: "Ringkasan manfaat utama secara singkat dan jelas", vo: "Manfaat utamanya terasa pas untuk kebutuhan sehari-hari." },
-    { shot: "Close-Up", desc: "Penutup kuat dengan ajakan atau pesan akhir", vo: "Waktunya ambil langkah berikutnya sekarang." }
-  ];
+  const STYLES = {
+    photo:   { n: "Foto Realistis", p: "realistic commercial photography, natural skin texture, crisp focus, balanced lighting, high detail camera shot", x: "text, words, letters, captions, watermark, UI, logo overlay, cartoon, plastic" },
+    pixar3d: { n: "3D Animasi",      p: "3D animated character and product render, soft studio lighting, expressive poses, clean depth of field", x: "text, words, letters, captions, watermark, UI, messy artifacts" },
+    ugc:     { n: "UGC Natural",     p: "authentic creator UGC photo style, warm natural window light, candid framing, realistic environment", x: "text, words, letters, captions, watermark, stock ad banner" },
+    cinema:  { n: "Sinematik",       p: "cinematic film still, moody directional lighting, shallow depth of field, rich color tones", x: "text, words, letters, captions, watermark, flat lighting" },
+    anime:   { n: "Anime",           p: "clean anime film illustration, detailed lighting and environment, expressive framing", x: "text, words, letters, captions, watermark, 3D render" },
+    minimal: { n: "Minimalis Studio",p: "minimalist studio composition, clean background, soft shadows, crisp subject focus", x: "text, words, letters, captions, watermark, clutter" }
+  };
 
-  const CATALOG = {
-    affiliate: {
-      n: "Affiliate",
-      styles: {
-        aff_studio: { n: "Foto Studio Bersih", c: "#0f766e", c2: "#1e293b", p: "clean commercial studio product photography, soft diffused lighting, crisp focus, minimalist aesthetic pedestal", x: "clutter, harsh shadows, cartoon, blurry" },
-        aff_ugc: { n: "UGC Natural Rumah", c: "#d97706", c2: "#451a03", p: "authentic user-generated content aesthetic, warm daylight by window, cozy home interior, natural handheld framing", x: "artificial studio backdrop, over-edited, 3D CGI" },
-        aff_pastel: { n: "Aesthetic Pastel", c: "#ec4899", c2: "#4c1d95", p: "soft pastel aesthetic product showcase, dreamy creamy tones, gentle bokeh, clean beauty editorial look", x: "dark gritty shadows, neon cyberpunk, messy background" },
-        aff_contrast: { n: "Kontras High-Conversion", c: "#dc2626", c2: "#1e1b4b", p: "high-contrast commercial promo visual, bold rim lighting, sharp foreground subject, dynamic energetic composition", x: "washed out colors, dull flat lighting, low contrast" },
-        aff_luxury: { n: "Luxury Gold & Minimalist", c: "#b45309", c2: "#18181b", p: "luxury minimalist product photography, warm golden highlights, dark marble and silk textures, upscale elegance", x: "cheap plastic look, bright neon, cluttered desk" },
-        aff_infografis: { n: "Flat Infografis Produk", c: "#2563eb", c2: "#1e3a8a", p: "clean flat vector product highlight illustration, crisp geometric shapes, clear visual comparison layout", x: "photorealistic noise, messy sketch, dark shadows" }
-      },
-      subs: {
-        skincare: { n: "Skincare & Kecantikan", style: "aff_studio", tone: "affiliate", subj: "botol serum wajah glowing", title: "Solusi Kulit Kusam dalam 7 Hari", scenes: BASE_12_SCENES },
-        fashion: { n: "Fashion & OOTD", style: "aff_ugc", tone: "affiliate", subj: "jaket outer linen kasual", title: "Mix & Match Outfit Minimalis Harian", scenes: BASE_12_SCENES },
-        gadget: { n: "Gadget & Elektronik", style: "aff_contrast", tone: "affiliate", subj: "TWS wireless earphone minimalis", title: "Review Jujur Gadget Wajib Punya", scenes: BASE_12_SCENES },
-        home: { n: "Home & Living", style: "aff_pastel", tone: "affiliate", subj: "lampu meja tidur aesthetic", title: "Bikin Kamar Makin Nyaman & Estetik", scenes: BASE_12_SCENES },
-        kuliner_aff: { n: "Kuliner & F&B", style: "aff_contrast", tone: "affiliate", subj: "sambal kemasan botol pedas", title: "Lauk Simpel Jadi Bikin Nambah Nasi", scenes: BASE_12_SCENES },
-        kesehatan: { n: "Kesehatan & Herbal", style: "aff_luxury", tone: "affiliate", subj: "botol madu herbal alami", title: "Jaga Stamina Tetap Fit Seharian", scenes: BASE_12_SCENES }
-      }
+  // Preset Rasio Sosmed: TikTok / Reels / Shorts (9:16), IG Feed (1:1), IG Portrait (4:5), YouTube (16:9)
+  const FMTS = {
+    "9:16": {
+      label: "TikTok / Reels / Shorts (9:16)",
+      platform: "TikTok / Instagram Reels / YouTube Shorts",
+      r: "9/16",
+      maxW: "360px",
+      grid: { 2: [1, 2], 4: [2, 2] }
     },
-    kreatif: {
-      n: "Konten Kreatif",
-      styles: {
-        kr_vlog: { n: "Clean Creator Vlog", c: "#0284c7", c2: "#0f172a", p: "modern social media creator vlog style, crisp natural daylight, clean desk background, sharp 4K framing", x: "blurry webcam, dark gloomy lighting, 3D cartoon" },
-        kr_flat: { n: "Flat Vector Edukasi", c: "#2563eb", c2: "#1e3a8a", p: "modern flat vector explainer illustration, bold clean shapes, vibrant educational icons, crisp outlines", x: "photorealistic, grainy noise, heavy dark shadows" },
-        kr_moody: { n: "Moody Aesthetic Cafe", c: "#92400e", c2: "#1c1917", p: "warm moody cafe storytelling aesthetic, soft window light, shallow depth of field, cozy coffee shop tones", x: "harsh fluorescent light, sterile white lab, cartoon" },
-        kr_pop: { n: "Pop Editorial Majalah", c: "#db2777", c2: "#311042", p: "bold editorial magazine collage aesthetic, vibrant color blocks, dynamic angles, energetic modern design", x: "monochrome, dull beige, plain empty background" },
-        kr_sketsa: { n: "Sketsa Papan Tulis", c: "#475569", c2: "#0f172a", p: "clean hand-drawn whiteboard explainer sketch, expressive marker lines, subtle accent highlights, clear visual flow", x: "3D glossy render, photorealistic photo, dark mud" },
-        kr_street: { n: "Vibrant Street Style", c: "#059669", c2: "#064e3b", p: "vibrant urban street vlog photography, candid dynamic motion, rich natural colors, authentic outdoor atmosphere", x: "indoor studio backdrop, stiff pose, grayscale" }
-      },
-      subs: {
-        edukasi: { n: "Edukasi & Tutorial", style: "kr_flat", tone: "edukatif", subj: "kreator menjelaskan di meja kerja", title: "Langkah Mudah Menguasai Skill Baru", scenes: BASE_12_SCENES },
-        storytelling: { n: "Storytelling & POV", style: "kr_moody", tone: "storytelling", subj: "anak muda di kafe sudut kota", title: "POV: Keputusan Kecil yang Mengubah Hari", scenes: BASE_12_SCENES },
-        review: { n: "Review & Unboxing", style: "kr_vlog", tone: "edukatif", subj: "paket box eksklusif di meja", title: "Unboxing & Tes Pemakaian Pertama", scenes: BASE_12_SCENES },
-        lifehacks: { n: "Tips & Life Hacks", style: "kr_pop", tone: "edukatif", subj: "peralatan rumah tangga praktis", title: "Trik Simpel Biar Kerjaan Cepat Beres", scenes: BASE_12_SCENES },
-        travel: { n: "Travel & Vlog", style: "kr_street", tone: "storytelling", subj: "pelancong dengan ransel kamera", title: "Sehari Menjelajahi Hidden Gem Lokal", scenes: BASE_12_SCENES },
-        motivasi: { n: "Motivasi & Quotes", style: "kr_sketsa", tone: "storytelling", subj: "siluet pejalan kaki menuju puncak", title: "Pelan-Pelan Asal Terus Melangkah", scenes: BASE_12_SCENES }
-      }
+    "1:1": {
+      label: "Instagram Feed (1:1)",
+      platform: "Instagram Feed Square",
+      r: "1/1",
+      maxW: "420px",
+      grid: { 2: [2, 1], 4: [2, 2] }
     },
-    sinematik: {
-      n: "Sinematik",
-      styles: {
-        sin_anamorphic: { n: "Anamorphic Film 35mm", c: "#334155", c2: "#090d16", p: "anamorphic 35mm cinema still, subtle horizontal lens flare, shallow depth of field, rich film grain, dramatic framing", x: "flat TV lighting, cartoon, cheap CGI, oversaturated" },
-        sin_noir: { n: "Noir Kontras Tinggi", c: "#18181b", c2: "#000000", p: "neo-noir high-contrast cinematography, deep dramatic chiaroscuro shadows, moody silhouette lighting, mystery atmosphere", x: "bright pastel colors, flat even lighting, cheerful cartoon" },
-        sin_golden: { n: "Golden Hour Hangat", c: "#d97706", c2: "#451a03", p: "warm golden hour magic-hour cinematography, glowing amber sunbeams, soft nostalgic lens haze, poetic framing", x: "cold blue fluorescent, harsh midday shadows, sterile studio" },
-        sin_dokumenter: { n: "Dokumenter Natural", c: "#4d7c0f", c2: "#14532d", p: "authentic observational documentary film look, natural available lighting, intimate human portraits, organic textures", x: "glossy commercial polish, neon fantasy, anime" },
-        sin_cyberpunk: { n: "Neon Cyberpunk Malam", c: "#9333ea", c2: "#090d16", p: "neon cyberpunk night cinematography, rain-slicked street reflections, glowing cyan and magenta rim lights, high contrast", x: "daylight sunny park, pastel watercolor, plain white" },
-        sin_blockbuster: { n: "Teal & Orange Blockbuster", c: "#0e7490", c2: "#7c2d12", p: "Hollywood blockbuster teal and orange color grading, dynamic action composition, dramatic atmospheric haze, IMAX clarity", x: "monochrome, flat ungraded log footage, 2D vector" }
-      },
-      subs: {
-        tvc: { n: "Iklan Komersial (TVC)", style: "sin_anamorphic", tone: "sinematik", subj: "jam tangan klasik mewah", title: "Definisi Waktu dan Ketepatan", scenes: BASE_12_SCENES },
-        film_pendek: { n: "Film Pendek / Drama", style: "sin_golden", tone: "sinematik", subj: "dua sahabat di stasiun kereta", title: "Kereta Terakhir Menuju Pulang", scenes: BASE_12_SCENES },
-        dokumenter: { n: "Dokumenter & Profil", style: "sin_dokumenter", tone: "sinematik", subj: "pengrajin tradisional di bengkel kerja", title: "Menjaga Warisan Tangan Terampil", scenes: BASE_12_SCENES },
-        mv: { n: "Musik Video (MV)", style: "sin_cyberpunk", tone: "sinematik", subj: "vokalis di jalanan malam penuh neon", title: "Gema Malam di Tengah Kota", scenes: BASE_12_SCENES },
-        trailer: { n: "Trailer & Teaser", style: "sin_noir", tone: "sinematik", subj: "detektif membuka map misterius", title: "Jejak yang Tersembunyi", scenes: BASE_12_SCENES },
-        sinematik_produk: { n: "Sinematik Produk", style: "sin_blockbuster", tone: "sinematik", subj: "cangkir kopi espresso panas", title: "Aroma Pertama di Pagi Hari", scenes: BASE_12_SCENES }
-      }
+    "4:5": {
+      label: "Instagram Portrait (4:5)",
+      platform: "Instagram Portrait Feed",
+      r: "4/5",
+      maxW: "390px",
+      grid: { 2: [1, 2], 4: [2, 2] }
     },
-    animasi: {
-      n: "Animasi",
-      styles: {
-        ani_pixar: { n: "3D Pixar / Disney", c: "#e07a5f", c2: "#3d405b", p: "3D Pixar and Disney style animation render, expressive big eyes, soft global illumination, vibrant colors, smooth textures", x: "flat 2D sketch, blurry low poly, photorealistic human" },
-        ani_anime: { n: "Anime Jepang", c: "#8b5cf6", c2: "#1e1b4b", p: "high-quality Japanese anime film style, crisp line art, lush painted backgrounds, cel shading, expressive emotion", x: "3D plastic CGI, western rubber-hose cartoon, grainy photo" },
-        ani_clay: { n: "Claymation Stop-Motion", c: "#d97706", c2: "#451a03", p: "handcrafted claymation stop-motion animation, tactile clay textures, subtle thumbprints, warm miniature studio lighting", x: "sleek 3D render, flat vector, photorealistic skin" },
-        ani_watercolor: { n: "Cat Air Buku Cerita", c: "#0d9488", c2: "#134e4a", p: "whimsical children's storybook watercolor illustration, textured cold-press paper, soft washes, gentle ink outlines", x: "neon cyberpunk, sharp 3D render, heavy dark shadows" },
-        ani_webtoon: { n: "Komik Webtoon", c: "#2563eb", c2: "#172554", p: "modern Korean webtoon digital illustration, clean bold ink lines, vibrant gradient shading, dynamic expressive framing", x: "claymation, oil painting, blurry photo" },
-        ani_retro: { n: "Retro Kartun Klasik", c: "#c2410c", c2: "#431407", p: "classic vintage 2D animation cel style, warm nostalgic color palette, subtle paper grain, charming hand-drawn motion", x: "modern 3D CGI, photorealistic, neon futuristic" }
-      },
-      subs: {
-        cerita_anak: { n: "Cerita Anak & Fabel", style: "ani_pixar", tone: "storytelling", subj: "kancil kecil bertopi petualang", title: "Petualangan Kancil di Hutan Pelangi", scenes: BASE_12_SCENES },
-        maskot: { n: "Karakter Maskot Brand", style: "ani_pixar", tone: "affiliate", subj: "maskot dinosaurus hijau ramah", title: "Aksi Seru Maskot Menyambut Pelanggan", scenes: BASE_12_SCENES },
-        animasi_edukasi: { n: "Animasi Edukasi", style: "ani_watercolor", tone: "edukatif", subj: "profesor robot kecil menggemaskan", title: "Bagaimana Proses Terjadinya Hujan?", scenes: BASE_12_SCENES },
-        komik: { n: "Komik & Webtoon", style: "ani_webtoon", tone: "storytelling", subj: "remaja SMA dengan tas selempang", title: "Hari Pertama di Sekolah Baru", scenes: BASE_12_SCENES },
-        fantasi: { n: "Fantasi & Petualangan", style: "ani_anime", tone: "sinematik", subj: "penyihir muda dengan tongkat kristal", title: "Penjaga Kristal Pulau Melayang", scenes: BASE_12_SCENES },
-        parodi: { n: "Animasi Lucu / Parodi", style: "ani_clay", tone: "affiliate", subj: "kucing oranye gemuk memakai kacamata", title: "Drama Kucing Saat Mangkuk Makan Kosong", scenes: BASE_12_SCENES }
-      }
-    },
-    asmr: {
-      n: "ASMR",
-      styles: {
-        asmr_macro: { n: "Makro Kristal Ultra-Tajam", c: "#0d9488", c2: "#0f172a", p: "extreme macro close-up photography, razor-sharp tactile surface details, soft studio rim light, serene clean framing", x: "wide busy crowd, harsh neon glare, blurry out of focus" },
-        asmr_candle: { n: "Cozy Warm Candlelight", c: "#b45309", c2: "#291509", p: "cozy warm candlelight ASMR room aesthetic, soft amber glow, gentle bokeh, intimate calming nighttime atmosphere", x: "cold harsh daylight, fluorescent office light, loud action" },
-        asmr_pastel: { n: "Soft Pastel Lo-Fi", c: "#c084fc", c2: "#3b0764", p: "soft pastel lo-fi aesthetic, gentle diffused morning light, soothing cream and lavender tones, peaceful minimalist desk", x: "high contrast dark noir, harsh red neon, clutter" },
-        asmr_zen: { n: "Zen Alam & Bambu", c: "#15803d", c2: "#052e16", p: "tranquil Japanese zen nature aesthetic, natural bamboo and stone textures, soft dappled forest light, pure serenity", x: "urban traffic, plastic clutter, artificial neon" },
-        asmr_dark: { n: "Dark Studio Minimalis", c: "#334155", c2: "#020617", p: "minimalist dark matte studio ASMR setup, focused soft overhead spotlight on hands and object, zero distraction", x: "bright messy room, colorful cartoon, harsh flash" },
-        asmr_rain: { n: "Rainy Window Ambience", c: "#1d4ed8", c2: "#0f172a", p: "cozy rainy window glass droplets aesthetic, soft cool blue twilight outside, warm interior lamp glow, tranquil mood", x: "sunny beach daylight, dry desert, crowded street" }
-      },
-      subs: {
-        asmr_skincare: { n: "ASMR Skincare & Tap", style: "asmr_pastel", tone: "asmr", subj: "botol kaca serum & air mawar segar", title: "ASMR Night Skincare & Glass Tapping", scenes: BASE_12_SCENES.map((s) => ({ ...s, trigger: "Suara sentuhan lembut" })) },
-        asmr_masak: { n: "ASMR Masak & Mukbang", style: "asmr_candle", tone: "asmr", subj: "pisau chef & hidangan renyah di dapur", title: "ASMR Masak & Gigitan Crispy", scenes: BASE_12_SCENES.map((s) => ({ ...s, trigger: "Suara renyah & desis" })) },
-        asmr_unboxing: { n: "ASMR Unboxing & Kertas", style: "asmr_macro", tone: "asmr", subj: "kotak kemasan eksklusif & kertas tisu", title: "ASMR Unboxing Kertas & Segel", scenes: BASE_12_SCENES.map((s) => ({ ...s, trigger: "Ketukan & gemerisik kertas" })) },
-        asmr_alam: { n: "ASMR Hujan & Alam", style: "asmr_zen", tone: "asmr", subj: "aliran sungai hutan & rintik hujan", title: "ASMR Gemericik Sungai & Hujan", scenes: BASE_12_SCENES.map((s) => ({ ...s, trigger: "Air mengalir & rintik hujan" })) },
-        asmr_crafting: { n: "ASMR Kerajinan & Slime", style: "asmr_pastel", tone: "asmr", subj: "tanah liat polimer & slime kristal", title: "ASMR Membentuk Clay & Slime", scenes: BASE_12_SCENES.map((s) => ({ ...s, trigger: "Tekstur taktil lembut" })) },
-        asmr_kopi: { n: "ASMR Kopi & Minuman", style: "asmr_rain", tone: "asmr", subj: "es batu kristal & seduhan kopi manual", title: "ASMR Es Batu & Seduhan Kopi", scenes: BASE_12_SCENES.map((s) => ({ ...s, trigger: "Dentingan es & tuangan hangat" })) }
-      }
-    },
-    podcast: {
-      n: "Podcast",
-      styles: {
-        pod_neon: { n: "Studio Podcast Neon", c: "#7c3aed", c2: "#0f172a", p: "modern YouTube video podcast studio, sleek dynamic microphones, subtle purple and cyan LED accent lights, crisp multi-cam look", x: "outdoor forest, messy bedroom, 2D cartoon sketch" },
-        pod_cozy: { n: "Warm Cozy Living Room", c: "#b45309", c2: "#291509", p: "cozy living room podcast setup, warm sofa, indoor plants, soft bookshelf lamp lighting, intimate conversational atmosphere", x: "cold sterile hospital white, harsh neon club, blurry" },
-        pod_broadcast: { n: "Broadcast TV Profesional", c: "#0369a1", c2: "#0c192c", p: "broadcast television talkshow studio, crisp three-point studio lighting, acoustic wall panels, sharp 4K interview framing", x: "dark moody shadows, handheld shaky vlog, anime" },
-        pod_bw: { n: "Black & White Editorial", c: "#3f3f46", c2: "#09090b", p: "timeless black and white monochrome portrait podcast photography, dramatic studio key light, deep rich contrast, intimate focus", x: "saturated neon colors, pastel cartoon, cluttered background" },
-        pod_cafe: { n: "Cafe Obrolan Santai", c: "#047857", c2: "#062c22", p: "casual coffee shop table podcast conversation, natural window daylight, warm wooden table with coffee cups and compact mics", x: "dark underground bunker, futuristic sci-fi, 3D CGI" },
-        pod_desk: { n: "Minimalist Desk Setup", c: "#475569", c2: "#1e293b", p: "clean minimalist podcast desk setup, matte black boom arms, neutral architectural backdrop, sharp modern creator aesthetic", x: "vintage retro clutter, bright yellow cartoon, noisy" }
-      },
-      subs: {
-        pod_bisnis: { n: "Podcast Bisnis & Karir", style: "pod_broadcast", tone: "podcast", subj: "meja studio podcast & dua mikrofon", title: "Kesalahan Fatal Pemula Saat Mulai Bisnis", scenes: BASE_12_SCENES.map((s, i) => ({ ...s, speaker: i % 2 === 0 ? "host" : "guest" })) },
-        pod_horor: { n: "Podcast Horor & Misteri", style: "pod_bw", tone: "podcast", subj: "studio podcast temaram dengan bayangan dramatis", title: "Kisah Nyata Shift Malam di Gedung Tua", scenes: BASE_12_SCENES.map((s, i) => ({ ...s, speaker: i % 2 === 0 ? "host" : "guest" })) },
-        pod_curhat: { n: "Podcast Curhat & Relasi", style: "pod_cozy", tone: "podcast", subj: "sofa podcast hangat & lampu ruangan lembut", title: "Tanda Kamu Terlalu Sering Memendam Perasaan", scenes: BASE_12_SCENES.map((s, i) => ({ ...s, speaker: i % 2 === 0 ? "host" : "guest" })) },
-        pod_komedi: { n: "Podcast Komedi & Tongkrongan", style: "pod_neon", tone: "podcast", subj: "studio podcast cerah dengan lampu neon warna-warni", title: "Tipe-Tipe Teman Pas Lagi Nongkrong", scenes: BASE_12_SCENES.map((s, i) => ({ ...s, speaker: i % 2 === 0 ? "host" : "guest" })) },
-        pod_tech: { n: "Podcast Edukasi & Tech", style: "pod_desk", tone: "podcast", subj: "meja studio minimalis dengan laptop & mikrofon", title: "Cara AI Mengubah Kerja Kreator Konten", scenes: BASE_12_SCENES.map((s, i) => ({ ...s, speaker: i % 2 === 0 ? "host" : "guest" })) },
-        pod_inspirasi: { n: "Podcast Inspirasi Tokoh", style: "pod_cafe", tone: "podcast", subj: "meja kafe kayu dengan buku catatan & kopi", title: "Kebiasaan Kecil 1% yang Mengubah Hidup", scenes: BASE_12_SCENES.map((s, i) => ({ ...s, speaker: i % 2 === 0 ? "host" : "guest" })) }
-      }
+    "16:9": {
+      label: "YouTube / Landscape (16:9)",
+      platform: "YouTube Landscape Video",
+      r: "16/9",
+      maxW: "100%",
+      grid: { 2: [2, 1], 4: [2, 2] }
     }
   };
 
-  const FMTS = {
-    "9:16": { r: "9/16", w: "350px", g: { 2: [1, 2], 4: [2, 2], 6: [2, 3] } },
-    "1:1":  { r: "1/1",  w: "420px", g: { 2: [1, 2], 4: [2, 2], 6: [3, 2] } },
-    "16:9": { r: "16/9", w: "100%",  g: { 2: [2, 1], 4: [2, 2], 6: [3, 2] } }
-  };
-
-  const SHOT_SVGS = {
-    "Close-Up": `<svg class="panel-art" viewBox="0 0 200 120" preserveAspectRatio="xMidYMid slice"><circle cx="100" cy="50" r="32" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="5 3"/><circle cx="100" cy="50" r="17" fill="rgba(255,255,255,0.38)"/><path d="M44 120 C60 86, 140 86, 156 120" fill="rgba(255,255,255,0.24)"/></svg>`,
-    "Medium Shot": `<svg class="panel-art" viewBox="0 0 200 120" preserveAspectRatio="xMidYMid slice"><rect x="26" y="16" width="148" height="88" rx="8" fill="none" stroke="#fff" stroke-width="1.5"/><circle cx="100" cy="42" r="14" fill="rgba(255,255,255,0.42)"/><path d="M64 104 C70 66, 130 66, 136 104" fill="rgba(255,255,255,0.3)"/></svg>`,
-    "Wide Shot": `<svg class="panel-art" viewBox="0 0 200 120" preserveAspectRatio="xMidYMid slice"><path d="M0 92 L52 54 L104 82 L152 44 L200 84 L200 120 L0 120 Z" fill="rgba(255,255,255,0.3)"/><circle cx="150" cy="26" r="10" fill="rgba(255,255,255,0.48)"/></svg>`,
-    "Detail Macro": `<svg class="panel-art" viewBox="0 0 200 120" preserveAspectRatio="xMidYMid slice"><circle cx="100" cy="60" r="38" fill="none" stroke="#fff" stroke-width="1.5" stroke-dasharray="3 3"/><circle cx="100" cy="60" r="22" fill="none" stroke="#fff" stroke-width="2"/></svg>`
-  };
+  const CAMERAS = [
+    "Wide establishing shot combining character, product & setting",
+    "Medium shot showing character interacting with the product",
+    "Close-up detail shot highlighting product and application",
+    "Medium-close shot showing final result with character & product"
+  ];
 
   const S = {
-    mainCat: "affiliate",
-    subCat: "skincare",
-    style: "aff_studio",
+    style: "photo",
     fmt: "9:16",
-    dur: 30,
+    dur: 20,
     sceneDur: 10,
-    subMode: "auto",
+    panelsPerScene: 4, // Selalu genap: 2 atau 4
     scenes: [],
-    beats: [],
-    planKey: "",
-    refs: { char1: null, char1Name: "Karakter Utama", char2: null, char2Name: "Guest", prop: null, bg: null }
+    refs: {
+      char1: null, char1Name: "",
+      prop: null,  propName: "",
+      bg: null,    bgName: ""
+    }
   };
-
-  let genBusy = false;
 
   const $ = (id) => document.getElementById(id);
 
-  function esc(str) {
-    return String(str == null ? "" : str)
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;")
-      .replace(/'/g, "&#39;");
-  }
-
-  function getMainObj() { return CATALOG[S.mainCat] || CATALOG.affiliate; }
-  function getSubObj() {
-    const main = getMainObj();
-    return (main && main.subs[S.subCat]) || Object.values(main.subs)[0];
-  }
-  function getActiveStyleObj() {
-    const stylesMap = getMainObj().styles;
-    if (!stylesMap[S.style]) S.style = Object.keys(stylesMap)[0];
-    return stylesMap[S.style];
-  }
-
   function setStatus(msg, isErr = false) {
-    const el = $("stat");
+    const el = $("status");
     el.textContent = msg;
-    el.className = "stat" + (isErr ? " err" : "");
+    el.className = "status" + (isErr ? " err" : "");
   }
 
-  function countWords(text) {
-    const clean = (text || "").trim();
-    return clean ? clean.split(/\s+/).length : 0;
-  }
-
-  function getHostName() { return (S.refs.char1Name || "").trim() || "Host"; }
-  function getGuestName() { return (S.refs.char2Name || "").trim() || "Guest"; }
-  function calcSceneCount() { return Math.max(1, Math.ceil(S.dur / S.sceneDur)); }
-
-  function normalizePanelCount(rawCount, cap) {
-    const even = rawCount <= 2 ? 2 : rawCount <= 4 ? 4 : 6;
-    return Math.min(cap, even);
-  }
-
-  function stylizeVoByTone(rawText, tone, idx, total, subj, speakerRole) {
-    const clean = (rawText || "").replace(/\s+/g, " ").trim().replace(/[.!?]+$/, "");
-    if (!clean) return "";
-    if (tone === "podcast") {
-      const role = speakerRole || (idx % 2 === 0 ? "host" : "guest");
-      const name = role === "host" ? getHostName() : getGuestName();
-      if (role === "host") return `[${name}]: ${idx === 0 ? `Hari ini kita bahas ${subj}. ` : ""}${clean}?`;
-      return `[${name}]: ${clean}.`;
-    }
-    if (tone === "asmr") return `(Bisikan pelan) ${clean}...`;
-    if (tone === "affiliate") {
-      if (idx === 0) return `${clean}? Cek ${subj} ini sekarang!`;
-      if (idx === total - 1) return `${clean}, langsung amankan di keranjang!`;
-      return `${clean}, praktis dipakai harian.`;
-    }
-    if (tone === "storytelling") return `${clean}.`;
-    if (tone === "edukatif") return `Poin ${idx + 1}: ${clean}.`;
-    return `${clean}.`;
-  }
-
-  function sceneDurations() {
-    return Array.from({ length: calcSceneCount() }, (_, i) => {
-      const rem = S.dur - i * S.sceneDur;
-      return Math.max(4, Math.min(S.sceneDur, rem > 0 ? rem : S.sceneDur));
-    });
-  }
-
-  function planKey() { return [S.dur, S.sceneDur, S.subMode, S.beats.length].join("|"); }
-
-  function mergeBeats(beats, target) {
-    const sep = S.mainCat === "podcast" ? "\n" : " ";
-    const out = [];
-    let from = 0;
-    for (let i = 0; i < target; i++) {
-      const to = Math.round(((i + 1) * beats.length) / target);
-      const grp = beats.slice(from, to);
-      from = to;
-      out.push({
-        ...grp[0],
-        desc: grp.map((b) => b.desc).join(", lalu "),
-        vo: grp.map((b) => b.vo).filter(Boolean).join(sep)
-      });
-    }
-    return out;
-  }
-
-  function expandBeatsChronologically(beats, minRequired) {
-    if (beats.length >= minRequired) return beats;
-    const sub = getSubObj();
-    const subj = $("subject").value.trim() || sub.subj;
-    const tone = $("voTone").value;
-    const isPodcast = S.mainCat === "podcast";
-    const isAsmr = S.mainCat === "asmr";
-    const expanded = beats.slice();
-    const totalTarget = Math.max(minRequired, expanded.length);
-
-    while (expanded.length < totalTarget) {
-      const idx = expanded.length;
-      const ratio = idx / Math.max(1, totalTarget - 1);
-      const stageIdx = Math.min(sub.scenes.length - 1, Math.round(ratio * (sub.scenes.length - 1)));
-      const tmpl = sub.scenes[stageIdx];
-      const role = isPodcast ? (idx % 2 === 0 ? "host" : "guest") : null;
-      const desc = `${tmpl.desc} (${subj})`;
-      expanded.push({
-        shot: tmpl.shot,
-        desc,
-        vo: stylizeVoByTone(tmpl.vo, tone, idx, totalTarget, subj, role),
-        speaker: role,
-        trigger: isAsmr ? (tmpl.trigger || "Suara sensorik lembut") : null
-      });
-    }
-    return expanded;
-  }
-
-  function planSlices(beats, durs, cap) {
-    const M = durs.length;
-    const D = durs.reduce((a, b) => a + b, 0);
-    const minNeeded = M * 2;
-    let workingBeats = expandBeatsChronologically(beats.slice(), minNeeded);
-
-    const panelCounts = durs.map((d) => {
-      if (S.subMode !== "auto") return +S.subMode;
-      const raw = Math.round((workingBeats.length * d) / D);
-      return normalizePanelCount(raw, cap);
-    });
-
-    const totalPanels = panelCounts.reduce((a, b) => a + b, 0);
-    if (workingBeats.length < totalPanels) {
-      workingBeats = expandBeatsChronologically(workingBeats, totalPanels);
-    } else if (workingBeats.length > totalPanels) {
-      workingBeats = mergeBeats(workingBeats, totalPanels);
-    }
-
-    const out = [];
-    let cursor = 0;
-    panelCounts.forEach((cnt, i) => {
-      out.push({ durSec: durs[i], beats: workingBeats.slice(cursor, cursor + cnt) });
-      cursor += cnt;
-    });
-    return out;
-  }
-
-  function buildScenes() {
-    if (!S.beats.length) return;
-    const cap = S.subMode === "auto" ? 6 : +S.subMode;
-    const plan = planSlices(S.beats.slice(), sceneDurations(), cap);
-    const sep = S.mainCat === "podcast" ? "\n" : " ";
-    S.scenes = plan.map((p) => ({
-      durSec: p.durSec,
-      subCount: p.beats.length,
-      vo: p.beats.map((b) => b.vo).filter(Boolean).join(sep),
-      shots: p.beats.map((b) => ({ shot: b.shot, desc: b.desc, speaker: b.speaker || null, trigger: b.trigger || null })),
-      resultImg: null,
-      genState: "idle",
-      genError: ""
-    }));
-    S.planKey = planKey();
-  }
-
-  function presetBeats(sub) {
-    const isPodcast = S.mainCat === "podcast";
-    const subj = $("subject").value.trim() || sub.subj;
-    return sub.scenes.map((it, i) => {
-      const role = isPodcast ? (it.speaker || (i % 2 === 0 ? "host" : "guest")) : null;
-      const name = role === "host" ? getHostName() : getGuestName();
-      const desc = `${it.desc} (${subj})`;
-      const vo = isPodcast ? `[${name}]: ` + it.vo.replace(/^\[[^\]]+\]:\s*/, "") : it.vo;
-      return { shot: it.shot, desc, vo, speaker: role, trigger: it.trigger || null };
-    });
-  }
-
-  function scriptBeats(txt, sub, tone, subj) {
-    const isPodcast = S.mainCat === "podcast";
-    const isAsmr = S.mainCat === "asmr";
-    const neededMin = calcSceneCount() * 2;
-    let parts = txt.split(/[\n.!?]+/).map((p) => p.trim()).filter(Boolean);
-    if (parts.length < neededMin) {
-      parts = txt.split(/[\n.!?;,]+/).map((p) => p.trim()).filter((p) => p.length > 2);
-    }
-    if (parts.length < neededMin) {
-      const words = txt.replace(/\s+/g, " ").trim().split(" ").filter(Boolean);
-      if (words.length >= neededMin * 2) {
-        const chunkSize = Math.max(2, Math.floor(words.length / neededMin));
-        const chunked = [];
-        for (let i = 0; i < words.length; i += chunkSize) {
-          chunked.push(words.slice(i, i + chunkSize).join(" "));
-        }
-        parts = chunked;
-      }
-    }
-
-    const totalLen = Math.max(parts.length, neededMin);
-    const rawBeats = parts.map((p, i) => {
-      const fb = sub.scenes[i % sub.scenes.length];
-      const role = isPodcast ? (i % 2 === 0 ? "host" : "guest") : null;
-      return {
-        shot: fb.shot,
-        desc: p,
-        vo: stylizeVoByTone(p, tone, i, totalLen, subj, role),
-        speaker: role,
-        trigger: isAsmr ? (fb.trigger || "Suara sensorik lembut") : null
+  function shrinkImage(dataUrl, maxSide = 512) {
+    return new Promise((resolve) => {
+      if (!dataUrl) return resolve(null);
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL("image/jpeg", 0.82));
       };
+      img.onerror = () => resolve(null);
+      img.src = dataUrl;
     });
-
-    return expandBeatsChronologically(rawBeats, neededMin);
   }
 
-  function applySubPreset(updateInputs) {
-    const main = getMainObj();
-    const sub = getSubObj();
-    if (sub.style && main.styles[sub.style]) S.style = sub.style;
-    else if (!main.styles[S.style]) S.style = Object.keys(main.styles)[0];
-    if (updateInputs) {
-      $("sbTitle").value = sub.title || "";
-      $("subject").value = sub.subj || "";
-      if (sub.tone) $("voTone").value = sub.tone;
-    }
-    S.beats = presetBeats(sub);
-    buildScenes();
+  function getEvenPanelsPerScene() {
+    const val = Number($("evenCount") ? $("evenCount").value : S.panelsPerScene);
+    return val === 2 ? 2 : 4;
   }
 
-  function syncSceneStructure() {
-    if (S.planKey !== planKey()) buildScenes();
-  }
+  function renderRefs() {
+    const defs = [
+      { key: "char1", inputId: "inChar", label: "Karakter", nameKey: "char1Name", ph: "Ciri karakter (mis. wanita hijab krem)" },
+      { key: "prop",  inputId: "inProp", label: "Produk",   nameKey: "propName",  ph: "Ciri produk (mis. botol serum kaca)" },
+      { key: "bg",    inputId: "inBg",   label: "Latar",    nameKey: "bgName",    ph: "Ciri latar (mis. meja rias terang)" }
+    ];
 
-  function renderSubModalList(filterText = "") {
-    const mainObj = getMainObj();
-    const subs = mainObj.subs;
-    const query = filterText.trim().toLowerCase();
-    $("subModalTitle").textContent = `Sub-Kategori ${mainObj.n}`;
-
-    const keys = Object.keys(subs).filter((k) => {
-      const item = subs[k];
-      const recStyle = mainObj.styles[item.style] ? mainObj.styles[item.style].n : "";
-      return !query || item.n.toLowerCase().includes(query) || recStyle.toLowerCase().includes(query);
-    });
-
-    if (!keys.length) {
-      $("subModalList").innerHTML = `<div style="padding: 16px; text-align: center; color: var(--mute); font-size: 0.85rem;">Sub-kategori tidak ditemukan.</div>`;
-      return;
-    }
-
-    $("subModalList").innerHTML = keys.map((k) => {
-      const item = subs[k];
-      const recStyle = mainObj.styles[item.style] ? mainObj.styles[item.style].n : "-";
-      const isSelected = S.subCat === k;
-      return `<button type="button" class="sub-option" data-sub-pick="${esc(k)}" aria-selected="${isSelected}">
-        <div class="sub-opt-main">
-          <span class="sub-opt-name">${esc(item.n)}</span>
-          <span class="sub-opt-meta">Style: ${esc(recStyle)} • ${esc(item.title)}</span>
+    $("refGrid").innerHTML = defs.map((d) => {
+      const img = S.refs[d.key];
+      return `
+        <div class="ref-card">
+          <div class="ref-top">
+            <span>${d.label}</span>
+            ${img ? `<button type="button" class="btn-del" data-del="${d.key}">Hapus</button>` : ""}
+          </div>
+          <label class="dropzone" for="${d.inputId}">
+            ${img
+              ? `<img src="${img}" alt="${d.label}"><span class="ref-tag">Aktif</span>`
+              : `<b>+ Upload ${d.label}</b><span>JPG / PNG</span>`}
+          </label>
+          <input type="file" id="${d.inputId}" accept="image/*" hidden>
+          <input type="text" data-refname="${d.nameKey}" value="${S.refs[d.nameKey]}" placeholder="${d.ph}" style="padding:6px 8px; font-size:0.76rem;">
         </div>
-        ${isSelected ? `<span class="sub-opt-check">Aktif</span>` : ``}
-      </button>`;
+      `;
     }).join("");
   }
 
-  function openSubModal() {
-    $("subSearchInput").value = "";
-    renderSubModalList("");
-    $("subModal").removeAttribute("hidden");
-    setTimeout(() => $("subSearchInput").focus(), 40);
+  function expandStepToComplexPrompt(stepText, indexInTotal, sceneIndex, panelIndex) {
+    const title = ($("sbTitle").value || "").trim();
+    const subject = ($("subject").value || "").trim();
+    const st = STYLES[S.style];
+    const fmtObj = FMTS[S.fmt];
+    const camera = CAMERAS[panelIndex % CAMERAS.length];
+
+    const charDesc = S.refs.char1
+      ? `${(S.refs.char1Name || "").trim() || "uploaded character"} (consistent with uploaded character reference)`
+      : ((S.refs.char1Name || "").trim() || "main character");
+
+    const propDesc = S.refs.prop
+      ? `${(S.refs.propName || "").trim() || subject || "uploaded product"} (consistent with uploaded product reference)`
+      : ((S.refs.propName || "").trim() || subject || "main product");
+
+    const bgDesc = S.refs.bg
+      ? `${(S.refs.bgName || "").trim() || "uploaded background"} (consistent with uploaded background reference)`
+      : ((S.refs.bgName || "").trim() || "clean matching background");
+
+    const contextBits = [
+      `platform: ${fmtObj.platform} (${S.fmt})`,
+      title ? `topic: ${title}` : "",
+      subject ? `subject: ${subject}` : "",
+      `character: ${charDesc}`,
+      `product: ${propDesc}`,
+      `background: ${bgDesc}`
+    ].filter(Boolean).join(", ");
+
+    return `${camera}, scene ${sceneIndex + 1} panel ${panelIndex + 1} (step ${indexInTotal + 1}): ${stepText}; ${contextBits}; ${st.p}; no text, no captions, no UI, no watermark.`;
   }
 
-  function closeSubModal() { $("subModal").setAttribute("hidden", ""); }
+  function buildStoryboard() {
+    const panelsPerScene = getEvenPanelsPerScene();
+    S.panelsPerScene = panelsPerScene;
+    const sceneUnitSec = panelsPerScene === 4 ? 10 : 5;
+    const totalScenes = Math.max(1, Math.ceil(S.dur / sceneUnitSec));
+    const totalPanels = totalScenes * panelsPerScene;
 
-  $("openSubModalBtn").addEventListener("click", openSubModal);
-  $("closeSubModalBtn").addEventListener("click", closeSubModal);
-  $("subModal").addEventListener("click", (e) => {
-    if (e.target === $("subModal")) closeSubModal();
-    const pickBtn = e.target.closest("[data-sub-pick]");
-    if (pickBtn) {
-      S.subCat = pickBtn.getAttribute("data-sub-pick");
-      applySubPreset(true);
-      closeSubModal();
-      setStatus(`Sub-kategori: ${getSubObj().n} • Style: ${getActiveStyleObj().n}.`);
-      renderAll();
+    const title = ($("sbTitle").value || "").trim();
+    const subject = ($("subject").value || "").trim();
+    const rawScript = ($("script").value || "").trim();
+
+    const baseTopic = [title, subject].filter(Boolean).join(" - ") || "alur cerita gabungan";
+    const parsedSteps = rawScript
+      ? rawScript.split(/\n+|[.!?]+|,\s*/).map((s) => s.trim()).filter(Boolean)
+      : [];
+
+    const steps = [];
+    for (let i = 0; i < totalPanels; i++) {
+      if (parsedSteps.length > 0) {
+        const sText = parsedSteps[i % parsedSteps.length];
+        steps.push(
+          i < parsedSteps.length
+            ? sText
+            : `${sText} (lanjutan tahap ${Math.floor(i / parsedSteps.length) + 1})`
+        );
+      } else {
+        steps.push(`${baseTopic} — momen berurutan bagian ${i + 1} dari ${totalPanels}`);
+      }
     }
-  });
-  $("subSearchInput").addEventListener("input", function () { renderSubModalList(this.value); });
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && !$("subModal").hasAttribute("hidden")) closeSubModal();
-  });
 
-  function renderUploadCell(title, fileId, imgSrc, clearKey, placeholderText, subText, nameId, nameVal, namePlaceholder) {
-    const clearBtn = imgSrc
-      ? `<button type="button" class="upload-clear" data-clear="${esc(clearKey)}">Hapus</button>`
-      : "";
-    const content = imgSrc
-      ? `<img src="${esc(imgSrc)}" alt="${esc(title)}">`
-      : `<b>${esc(placeholderText)}</b><span>${esc(subText)}</span>`;
-    const nameInput = nameId
-      ? `<input type="text" class="ref-name-input" id="${esc(nameId)}" value="${esc(nameVal)}" placeholder="${esc(namePlaceholder)}">`
-      : `<span style="font-size: 0.7rem; color: var(--mute);">${esc(namePlaceholder)}</span>`;
+    S.scenes = Array.from({ length: totalScenes }, (_, scIdx) => {
+      const start = scIdx * panelsPerScene;
+      const panels = Array.from({ length: panelsPerScene }, (__, pIdx) => {
+        const globalIdx = start + pIdx;
+        const simpleStep = steps[globalIdx];
+        const complexPrompt = expandStepToComplexPrompt(simpleStep, globalIdx, scIdx, pIdx);
+        return {
+          shot: CAMERAS[pIdx % CAMERAS.length],
+          simpleStep,
+          complexPrompt
+        };
+      });
 
-    return `<div class="ref-box">
-      <div class="ref-box-top">
-        <span class="ref-box-title">${esc(title)}</span>
-        ${clearBtn}
-      </div>
-      <label class="upload-slot" for="${esc(fileId)}">${content}</label>
-      <input type="file" id="${esc(fileId)}" accept="image/*" hidden>
-      ${nameInput}
-    </div>`;
+      return {
+        durSec: Math.min(sceneUnitSec, Math.max(4, S.dur - scIdx * sceneUnitSec)),
+        panels,
+        resultImg: null,
+        genState: "idle",
+        genError: "",
+        showFullPrompt: false
+      };
+    });
   }
 
-  function renderRefSlots() {
-    const isPodcast = S.mainCat === "podcast";
-    const grid = $("refGrid");
-    if (isPodcast) {
-      grid.innerHTML =
-        renderUploadCell("Host", "fileChar1", S.refs.char1, "char1", "+ Host", "PNG / JPG", "nameChar1", S.refs.char1Name, "Nama Host") +
-        renderUploadCell("Guest", "fileChar2", S.refs.char2, "char2", "+ Guest", "PNG / JPG", "nameChar2", S.refs.char2Name, "Nama Guest") +
-        renderUploadCell("Latar Studio", "fileBg", S.refs.bg, "bg", "+ Latar", "Studio / Meja", null, "", "Latar studio");
-    } else {
-      grid.innerHTML =
-        renderUploadCell("Karakter", "fileChar1", S.refs.char1, "char1", "+ Karakter", "PNG / JPG", "nameChar1", S.refs.char1Name, "Nama karakter") +
-        renderUploadCell("Produk", "fileProp", S.refs.prop, "prop", "+ Produk", "Objek utama", null, "", "Produk / properti") +
-        renderUploadCell("Latar", "fileBg", S.refs.bg, "bg", "+ Latar", "Lokasi / ruang", null, "", "Latar / lokasi");
-    }
+  function buildGridRequestPrompt(sc) {
+    const fmtObj = FMTS[S.fmt];
+    const [cols, rows] = fmtObj.grid[sc.panels.length] || [2, 2];
+    const st = STYLES[S.style];
+
+    const panelBlock = sc.panels
+      .map((p, i) => `Panel ${i + 1}: ${p.complexPrompt}`)
+      .join("\n");
+
+    return [
+      `Create a clean ${cols}x${rows} grid of ${sc.panels.length} equal-sized panels formatted for ${fmtObj.platform} (${S.fmt} aspect ratio) with uniform borders, ordered left-to-right, top-to-bottom.`,
+      `Panels:\n${panelBlock}`,
+      `Visual Style: ${st.p}.`,
+      `STRICT: NO text, NO letters, NO words, NO captions, NO UI buttons, NO watermarks inside any panel.`,
+      `Negative prompt: ${st.x}`
+    ].filter(Boolean).join("\n");
   }
 
   function renderControls() {
-    const mainObj = getMainObj();
-    $("mainCats").innerHTML = Object.keys(CATALOG).map((k) =>
-      `<button type="button" class="mcat" data-k="${esc(k)}" aria-pressed="${S.mainCat === k}">${esc(CATALOG[k].n)}</button>`
+    $("styles").innerHTML = Object.keys(STYLES).map((k) =>
+      `<button type="button" class="style-btn" data-style="${k}" aria-pressed="${S.style === k}">${STYLES[k].n}</button>`
     ).join("");
-
-    const subs = mainObj.subs;
-    if (!subs[S.subCat]) S.subCat = Object.keys(subs)[0];
-    const activeSub = subs[S.subCat];
-    const recStyleName = mainObj.styles[activeSub.style] ? mainObj.styles[activeSub.style].n : "-";
-    $("subTriggerTitle").textContent = activeSub.n;
-    $("subTriggerDesc").textContent = `Style: ${recStyleName} • ${Object.keys(subs).length} pilihan`;
-
-    renderRefSlots();
 
     $("fmts").innerHTML = Object.keys(FMTS).map((k) =>
-      `<button type="button" class="chip" data-k="${esc(k)}" aria-pressed="${S.fmt === k}">${esc(k)}</button>`
+      `<button type="button" class="chip" data-fmt="${k}" aria-pressed="${S.fmt === k}">${FMTS[k].label}</button>`
     ).join("");
 
-    $("styleCatLabel").textContent = mainObj.n;
-    const catStyles = mainObj.styles;
-    if (!catStyles[S.style]) S.style = Object.keys(catStyles)[0];
-    $("styles").innerHTML = Object.keys(catStyles).map((k) => {
-      const st = catStyles[k];
-      return `<button type="button" class="st" data-k="${esc(k)}" aria-pressed="${S.style === k}">
-        <i style="background: linear-gradient(135deg, ${esc(st.c)}, ${esc(st.c2)})"></i>
-        <span>${esc(st.n)}</span>
-      </button>`;
+    $("durLabel").textContent = `${S.dur} dtk`;
+  }
+
+  function renderScenes() {
+    const fmtObj = FMTS[S.fmt];
+    $("scenesBox").innerHTML = S.scenes.map((sc, scIdx) => {
+      const [cols, rows] = fmtObj.grid[sc.panels.length] || [2, 2];
+
+      const fusionThumbs = [];
+      if (S.refs.char1) fusionThumbs.push(`<img class="fusion-thumb" src="${S.refs.char1}" title="Karakter">`);
+      if (S.refs.prop)  fusionThumbs.push(`<img class="fusion-thumb" src="${S.refs.prop}" title="Produk">`);
+      if (S.refs.bg)    fusionThumbs.push(`<img class="fusion-thumb" src="${S.refs.bg}" title="Latar">`);
+
+      const fusionHtml = fusionThumbs.length
+        ? `<div class="fusion-bar">
+            ${fusionThumbs.join('<span class="fusion-plus">+</span>')}
+            <span class="fusion-txt">Kombinasi Referensi Aktif</span>
+          </div>`
+        : "";
+
+      const tilesHtml = sc.panels.map((p, idx) => `
+        <div class="panel-tile">
+          ${S.refs.bg ? `<img class="tile-bg" src="${S.refs.bg}" alt="Latar">` : ""}
+          <div class="tile-scrim"></div>
+          <div class="tile-body">
+            <div class="panel-head">
+              <span class="panel-num">${idx + 1}</span>
+              <span class="panel-shot">${p.shot}</span>
+            </div>
+            ${fusionHtml}
+            <div class="panel-prompt">${p.complexPrompt}</div>
+          </div>
+        </div>
+      `).join("");
+
+      const stageContent = sc.resultImg
+        ? `<img class="generated-img" src="${sc.resultImg}" alt="Scene ${scIdx + 1}" style="max-width:${fmtObj.maxW}; aspect-ratio:${fmtObj.r};">`
+        : `<div class="panel-grid" style="max-width:${fmtObj.maxW}; grid-template-columns:repeat(${cols}, 1fr); grid-template-rows:repeat(${rows}, 1fr);">${tilesHtml}</div>`;
+
+      return `
+        <div class="scene-box">
+          <div class="scene-top">
+            <div><span class="pill">Scene ${scIdx + 1}</span> • ${S.fmt} • Grid ${cols}×${rows} (${sc.panels.length} Panel Genap)</div>
+            <span style="color:var(--mute); font-size:0.8rem;">${sc.durSec} dtk</span>
+          </div>
+
+          <div class="visual-stage">
+            ${stageContent}
+            ${sc.genState === "loading" ? `<div class="loading-mask">Menyelaraskan referensi &amp; generating grid ${S.fmt}…</div>` : ""}
+          </div>
+
+          ${sc.genError ? `<div class="err-msg">${sc.genError}</div>` : ""}
+
+          <div class="scene-btns">
+            <button class="btn sm" type="button" data-gen="${scIdx}" ${sc.genState === "loading" ? "disabled" : ""}>
+              ${sc.resultImg ? "Regenerate" : "Generate"}
+            </button>
+            <button class="btn alt sm" type="button" data-toggle-prompt="${scIdx}">
+              ${sc.showFullPrompt ? "Tutup Prompt" : "Lihat Prompt"}
+            </button>
+            <button class="btn alt sm" type="button" data-save="${scIdx}">Simpan Gambar</button>
+          </div>
+
+          ${sc.showFullPrompt ? `<pre class="prompt-box">${buildGridRequestPrompt(sc)}</pre>` : ""}
+        </div>
+      `;
     }).join("");
-
-    $("durv").textContent = `${S.dur} dtk`;
-    $("dur").value = S.dur;
-    $("sceneDur").value = String(S.sceneDur);
-    $("subMode").value = S.subMode;
-
-    const totalSc = calcSceneCount();
-    const labelMode = S.subMode === "auto" ? "2–6 Panel Otomatis" : `${S.subMode} Panel`;
-    $("calcSummary").innerHTML = `<b>${totalSc} Scene</b> (${S.sceneDur} dtk) • <b>${labelMode}</b>`;
   }
-
-  function formatSrtTime(totalSeconds) {
-    const hrs = Math.floor(totalSeconds / 3600);
-    const mins = Math.floor((totalSeconds % 3600) / 60);
-    const secs = Math.floor(totalSeconds % 60);
-    const ms = Math.round((totalSeconds - Math.floor(totalSeconds)) * 1000);
-    const pad = (n, len = 2) => String(n).padStart(len, "0");
-    return `${pad(hrs)}:${pad(mins)}:${pad(secs)},${pad(ms, 3)}`;
-  }
-
-  function formatMmSs(totalSeconds) {
-    const mins = Math.floor(totalSeconds / 60);
-    const secs = Math.floor(totalSeconds % 60);
-    return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
-  }
-
-  function buildSceneImagePrompt(sc, scIdx) {
-    const f = FMTS[S.fmt];
-    const [cols, rows] = f.g[sc.subCount] || [2, 2];
-    const st = getActiveStyleObj();
-    const mainObj = getMainObj();
-    const subObj = getSubObj();
-    const isPodcast = S.mainCat === "podcast";
-    const titleVal = $("sbTitle").value.trim() || subObj.title || "Storyboard";
-    const subj = $("subject").value.trim() || subObj.subj || "main subject";
-
-    const nums = [];
-    const panelLines = sc.shots.map((sh, idx) => {
-      nums.push(idx + 1);
-      const spkTag = isPodcast && sh.speaker ? ` [${sh.speaker === "host" ? getHostName() : getGuestName()}]` : "";
-      const trigTag = sh.trigger ? ` (ASMR: ${sh.trigger})` : "";
-      return `Panel ${idx + 1} [${sh.shot}]${spkTag}: ${sh.desc}${trigTag}`;
-    });
-
-    const prevDesc = scIdx > 0 ? S.scenes[scIdx - 1].shots.map((x) => x.desc).join("; ") : "";
-    const nextDesc = S.scenes[scIdx + 1] ? S.scenes[scIdx + 1].shots[0].desc : "";
-
-    return (
-      `Create ONE cohesive storyboard image for Scene ${scIdx + 1}/${S.scenes.length} in ${S.fmt} aspect ratio, divided into ${sc.subCount} panels (${cols}x${rows} grid), reading left-to-right, top-to-bottom. Put a bold white square badge with black number (${nums.join(", ")}) in the top-left of each panel.\n` +
-      `Concept: ${titleVal} (${mainObj.n} - ${subObj.n})\n` +
-      `Subject: ${subj}\n` +
-      `Style (${st.n}): ${st.p}\n` +
-      (prevDesc ? `[DO NOT REPEAT - ALREADY SHOWN IN PREVIOUS SCENE]: ${prevDesc}\n` : "") +
-      `${panelLines.join("\n")}\n` +
-      (nextDesc ? `[NEXT SCENE STARTS WITH]: ${nextDesc}\n` : "") +
-      `Keep consistent character, product, and lighting across panels. No text/captions except panel numbers (${nums.join(", ")}).\n` +
-      `Avoid: ${st.x}`
-    );
-  }
-
-  function buildSceneFlowPrompt(sc, scIdx) {
-    const st = getActiveStyleObj();
-    const subj = $("subject").value.trim() || getSubObj().subj || "main subject";
-    const stepDur = Math.round((sc.durSec / sc.subCount) * 10) / 10;
-    const lines = sc.shots.map((sh, idx) => {
-      const t0 = (idx * stepDur).toFixed(1);
-      const t1 = Math.min(sc.durSec, (idx + 1) * stepDur).toFixed(1);
-      return `[${t0}s-${t1}s] Panel ${idx + 1} (${sh.shot} of ${subj}): ${sh.desc}.`;
-    });
-    return (
-      `Animate this ${sc.subCount}-panel storyboard (Scene ${scIdx + 1}, ${sc.durSec}s) into one smooth full-screen video in strict chronological order from Panel 1 to Panel ${sc.subCount} without grid lines:\n` +
-      `${lines.join("\n")}\n` +
-      `Style: ${st.n}, natural camera motion, consistent visual continuity.`
-    );
-  }
-
-  function updateExportsOnly() {
-    const st = getActiveStyleObj();
-    const mainObj = getMainObj();
-    const subObj = getSubObj();
-    const isPodcast = S.mainCat === "podcast";
-    const titleVal = $("sbTitle").value.trim() || subObj.title || "Storyboard";
-
-    $("sbHeader").style.borderColor = st.c;
-    $("sbBadges").innerHTML =
-      `<span class="tag">${esc(mainObj.n)}</span>` +
-      `<span class="tag">${esc(subObj.n)}</span>` +
-      `<span class="tag style-tag" style="background: ${esc(st.c)}">${esc(st.n)}</span>`;
-    $("sbTitlePreview").textContent = titleVal;
-
-    const refPills = [];
-    if (S.refs.char1) refPills.push(`<span class="ref-pill"><img src="${esc(S.refs.char1)}" alt="">${esc(isPodcast ? getHostName() : (S.refs.char1Name || "Karakter"))}</span>`);
-    if (isPodcast && S.refs.char2) refPills.push(`<span class="ref-pill"><img src="${esc(S.refs.char2)}" alt="">${esc(getGuestName())}</span>`);
-    if (!isPodcast && S.refs.prop) refPills.push(`<span class="ref-pill"><img src="${esc(S.refs.prop)}" alt="">Produk</span>`);
-    if (S.refs.bg) refPills.push(`<span class="ref-pill"><img src="${esc(S.refs.bg)}" alt="">Latar</span>`);
-    $("refStrip").innerHTML = refPills.join("");
-
-    const totalShots = S.scenes.reduce((a, s) => a + s.subCount, 0);
-    $("meta").textContent = `Rasio ${S.fmt} • ${S.scenes.length} Scene (${totalShots} panel) • ${S.dur} detik`;
-
-    $("voScript").textContent = S.scenes.map((sc, i) => {
-      const cleanVo = (sc.vo || "").trim();
-      return `[Scene ${i + 1} • ${sc.durSec} dtk]\n${cleanVo}${i < S.scenes.length - 1 ? ' <break time="0.6s" />' : ""}`;
-    }).join("\n\n");
-  }
-
-  function renderPreviewGrid() {
-    syncSceneStructure();
-    const f = FMTS[S.fmt];
-    const st = getActiveStyleObj();
-    const isPodcast = S.mainCat === "podcast";
-
-    let cursorSec = 0;
-    $("scenesStack").innerHTML = S.scenes.map((sc, scIdx) => {
-      const startSec = cursorSec;
-      const endSec = cursorSec + sc.durSec;
-      cursorSec = endSec;
-
-      const [cols, rows] = f.g[sc.subCount] || [2, 2];
-      const stepDur = Math.round((sc.durSec / sc.subCount) * 10) / 10;
-      const idealMaxWords = Math.max(8, Math.round(sc.durSec * 2.2));
-      const words = countWords(sc.vo);
-      const isOver = words > idealMaxWords;
-
-      const cellsHtml = sc.shots.map((sh, k) => {
-        const svgArt = SHOT_SVGS[sh.shot] || SHOT_SVGS["Medium Shot"];
-        const role = sh.speaker || (k % 2 === 0 ? "host" : "guest");
-        const bgLayer = S.refs.bg ? `<img class="panel-bg-img" src="${esc(S.refs.bg)}" alt="">` : "";
-        const badges = [];
-        if (isPodcast) {
-          badges.push(`<span class="speaker-badge ${role === "host" ? "speaker-host" : "speaker-guest"}">${esc(role === "host" ? getHostName() : getGuestName())}</span>`);
-        } else if (S.refs.char1) {
-          badges.push(`<span class="avatar-chip"><img src="${esc(S.refs.char1)}" alt="">${esc(S.refs.char1Name || "Karakter")}</span>`);
-        }
-        const t0 = (k * stepDur).toFixed(1);
-        const t1 = Math.min(sc.durSec, (k + 1) * stepDur).toFixed(1);
-        const trigHtml = sh.trigger ? `<div class="asmr-tag">${esc(sh.trigger)}</div>` : "";
-
-        return `<div class="sub-cell" style="background: linear-gradient(155deg, ${esc(st.c)} 0%, ${esc(st.c2)} 100%)">
-          ${bgLayer}
-          ${svgArt}
-          <div class="sub-cell-top">
-            <span class="sub-num">${k + 1}</span>
-            <span class="sub-time">${t0}–${t1}s</span>
-          </div>
-          ${badges.length ? `<div class="panel-avatars">${badges.join("")}</div>` : ""}
-          ${trigHtml}
-          <div class="sub-action"><b>[${esc(sh.shot)}]</b> ${esc(sh.desc)}</div>
-        </div>`;
-      }).join("");
-
-      const visualEl = sc.resultImg
-        ? `<img class="gen-result" src="${esc(sc.resultImg)}" alt="Scene ${scIdx + 1}" style="max-width: ${esc(f.w)}; aspect-ratio: ${esc(f.r)};">`
-        : `<div class="cohesive-grid" style="max-width: ${esc(f.w)}; grid-template-columns: repeat(${cols}, minmax(0, 1fr)); grid-template-rows: repeat(${rows}, 1fr);">${cellsHtml}</div>`;
-
-      return `<div class="scene-unit">
-        <div class="scene-unit-head">
-          <div class="scene-unit-title">
-            <span class="scene-pill">Scene ${scIdx + 1}</span>
-            <span>${formatMmSs(startSec)} - ${formatMmSs(endSec)}</span>
-            <span class="scene-submeta">• ${sc.subCount} Panel (${cols}×${rows})</span>
-          </div>
-          <span class="scene-dur-badge">${sc.durSec} dtk</span>
-        </div>
-
-        <div class="sheet-wrap">
-          ${visualEl}
-          ${sc.genState === "loading" ? `<div class="gen-overlay">Membuat gambar…</div>` : ""}
-        </div>
-        ${sc.genError ? `<div class="gen-error">${esc(sc.genError)}</div>` : ""}
-
-        <div class="scene-vo-card">
-          <div class="vo-label-row">
-            <span>${isPodcast ? `Dialog Scene ${scIdx + 1}` : `Voice-Over Scene ${scIdx + 1}`}</span>
-            <span>Ideal ≤ ${idealMaxWords} kata</span>
-          </div>
-          <textarea class="vo-input" data-scene-vo="${scIdx}">${esc(sc.vo)}</textarea>
-          <span class="word-stat${isOver ? " over" : ""}" id="sc-wstat-${scIdx}">${words} kata ${isOver ? "• Terlalu panjang" : "• Pas"}</span>
-        </div>
-
-        <div class="scene-action-bar">
-          <button class="btn" type="button" data-gen="${scIdx}" ${sc.genState === "loading" ? "disabled" : ""}>${sc.resultImg ? "Regenerate" : "Generate"}</button>
-          <button class="btn alt" type="button" data-save-grid="${scIdx}">Save Image</button>
-          <button class="btn" type="button" data-copy-img="${scIdx}">Prompt Gambar</button>
-          <button class="btn flow" type="button" data-copy-flow="${scIdx}">Prompt Flow</button>
-        </div>
-      </div>`;
-    }).join("");
-
-    updateExportsOnly();
-  }
-
-  function renderAll() {
-    renderControls();
-    renderPreviewGrid();
-  }
-
-  function downloadSceneGridPng(scIdx) {
-    const sc = S.scenes[scIdx];
-    if (!sc) return;
-    const f = FMTS[S.fmt];
-    const [cols, rows] = f.g[sc.subCount] || [2, 2];
-    const st = getActiveStyleObj();
-    const titleVal = $("sbTitle").value.trim() || getSubObj().title || "Storyboard";
-
-    const canvasW = S.fmt === "16:9" ? 1280 : 1080;
-    const canvasH = S.fmt === "16:9" ? 720 : S.fmt === "1:1" ? 1080 : 1920;
-    const pad = 16, gap = 12;
-    const cellW = (canvasW - pad * 2 - gap * (cols - 1)) / cols;
-    const cellH = (canvasH - pad * 2 - gap * (rows - 1)) / rows;
-
-    const canvas = document.createElement("canvas");
-    canvas.width = canvasW; canvas.height = canvasH;
-    const ctx = canvas.getContext("2d");
-    ctx.fillStyle = "#070b10";
-    ctx.fillRect(0, 0, canvasW, canvasH);
-
-    sc.shots.forEach((sh, idx) => {
-      const c = idx % cols, r = Math.floor(idx / cols);
-      const x = pad + c * (cellW + gap), y = pad + r * (cellH + gap);
-      const grad = ctx.createLinearGradient(x, y, x + cellW, y + cellH);
-      grad.addColorStop(0, st.c); grad.addColorStop(1, st.c2);
-      ctx.fillStyle = grad;
-      ctx.beginPath(); ctx.roundRect(x, y, cellW, cellH, 14); ctx.fill();
-
-      ctx.fillStyle = "#ffffff";
-      ctx.beginPath(); ctx.roundRect(x + 18, y + 18, 50, 50, 12); ctx.fill();
-      ctx.fillStyle = "#090d16"; ctx.font = "800 30px sans-serif";
-      ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      ctx.fillText(String(idx + 1), x + 43, y + 43);
-
-      ctx.fillStyle = "rgba(0,0,0,0.72)";
-      ctx.beginPath(); ctx.roundRect(x + 16, y + cellH - 110, cellW - 32, 94, 12); ctx.fill();
-      ctx.fillStyle = "#ffffff"; ctx.font = "600 20px sans-serif";
-      ctx.textAlign = "left"; ctx.textBaseline = "top";
-      ctx.fillText(`[${sh.shot}] ${sh.desc.slice(0, 68)}`, x + 28, y + cellH - 96);
-    });
-
-    const slug = titleVal.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "storyboard";
-    const a = document.createElement("a");
-    a.download = `${slug}-scene-${scIdx + 1}.png`;
-    a.href = canvas.toDataURL("image/png");
-    document.body.appendChild(a); a.click(); document.body.removeChild(a);
-  }
-
-  function handleImageUpload(file, refKey, labelText) {
-    if (!file || !file.type.startsWith("image/")) {
-      setStatus("Pilih file gambar (PNG, JPG, atau WEBP).", true);
-      return;
-    }
-    const reader = new FileReader();
-    reader.onload = (ev) => {
-      S.refs[refKey] = ev.target.result;
-      setStatus(`Referensi ${labelText} terpasang.`);
-      renderAll();
-    };
-    reader.readAsDataURL(file);
-  }
-
-  $("refGrid").addEventListener("change", (e) => {
-    const inp = e.target;
-    if (inp.id === "fileChar1") handleImageUpload(inp.files[0], "char1", "Karakter / Host");
-    if (inp.id === "fileChar2") handleImageUpload(inp.files[0], "char2", "Guest");
-    if (inp.id === "fileProp") handleImageUpload(inp.files[0], "prop", "Produk");
-    if (inp.id === "fileBg") handleImageUpload(inp.files[0], "bg", "Latar");
-  });
-
-  $("refGrid").addEventListener("input", (e) => {
-    if (e.target.id === "nameChar1") { S.refs.char1Name = e.target.value; updateExportsOnly(); }
-    if (e.target.id === "nameChar2") { S.refs.char2Name = e.target.value; updateExportsOnly(); }
-  });
-
-  $("refGrid").addEventListener("click", (e) => {
-    const btn = e.target.closest("[data-clear]");
-    if (!btn) return;
-    S.refs[btn.getAttribute("data-clear")] = null;
-    setStatus("Referensi dihapus.");
-    renderAll();
-  });
-
-  $("mainCats").addEventListener("click", (e) => {
-    const btn = e.target.closest(".mcat");
-    if (!btn) return;
-    S.mainCat = btn.getAttribute("data-k");
-    if (S.mainCat === "podcast" && S.refs.char1Name === "Karakter Utama") S.refs.char1Name = "Host";
-    else if (S.mainCat !== "podcast" && S.refs.char1Name === "Host") S.refs.char1Name = "Karakter Utama";
-    S.subCat = Object.keys(CATALOG[S.mainCat].subs)[0];
-    S.style = Object.keys(CATALOG[S.mainCat].styles)[0];
-    applySubPreset(true);
-    setStatus(`Kategori: ${CATALOG[S.mainCat].n}.`);
-    renderAll();
-  });
-
-  $("fmts").addEventListener("click", (e) => {
-    const btn = e.target.closest(".chip");
-    if (!btn) return;
-    S.fmt = btn.getAttribute("data-k");
-    renderAll();
-  });
-
-  $("styles").addEventListener("click", (e) => {
-    const btn = e.target.closest(".st");
-    if (!btn) return;
-    S.style = btn.getAttribute("data-k");
-    setStatus(`Style: ${getActiveStyleObj().n}.`);
-    renderAll();
-  });
-
-  $("sbTitle").addEventListener("input", updateExportsOnly);
-  $("subject").addEventListener("input", updateExportsOnly);
-
-  $("voTone").addEventListener("change", () => {
-    const tone = $("voTone").value;
-    const subj = $("subject").value.trim() || getSubObj().subj;
-    const totalShots = S.scenes.reduce((a, s) => a + s.shots.length, 0);
-    let gi = 0;
-    S.scenes.forEach((sc) => {
-      sc.vo = sc.shots.map((sh) => stylizeVoByTone(sh.desc, tone, gi++, totalShots, subj, sh.speaker)).join(S.mainCat === "podcast" ? "\n" : " ");
-    });
-    renderPreviewGrid();
-  });
-
-  $("dur").addEventListener("input", function () {
-    S.dur = +this.value;
-    const txt = $("script").value.trim();
-    if (txt) S.beats = scriptBeats(txt, getSubObj(), $("voTone").value, $("subject").value.trim() || getSubObj().subj);
-    renderAll();
-  });
-  $("sceneDur").addEventListener("change", function () {
-    S.sceneDur = +this.value;
-    const txt = $("script").value.trim();
-    if (txt) S.beats = scriptBeats(txt, getSubObj(), $("voTone").value, $("subject").value.trim() || getSubObj().subj);
-    renderAll();
-  });
-  $("subMode").addEventListener("change", function () { S.subMode = this.value; renderAll(); });
-
-  $("scenesStack").addEventListener("input", (e) => {
-    const ta = e.target.closest("[data-scene-vo]");
-    if (!ta) return;
-    const idx = +ta.getAttribute("data-scene-vo");
-    S.scenes[idx].vo = ta.value;
-    const idealMaxWords = Math.max(8, Math.round(S.scenes[idx].durSec * 2.2));
-    const words = countWords(ta.value);
-    const statEl = $(`sc-wstat-${idx}`);
-    if (statEl) {
-      statEl.className = `word-stat${words > idealMaxWords ? " over" : ""}`;
-      statEl.textContent = `${words} kata ${words > idealMaxWords ? "• Terlalu panjang" : "• Pas"}`;
-    }
-    updateExportsOnly();
-  });
-
-  $("scenesStack").addEventListener("click", (e) => {
-    const genBtn = e.target.closest("[data-gen]");
-    if (genBtn) { generateScene(+genBtn.getAttribute("data-gen")); return; }
-    const saveBtn = e.target.closest("[data-save-grid]");
-    if (saveBtn) { saveSceneImage(+saveBtn.getAttribute("data-save-grid")); return; }
-    const copyImgBtn = e.target.closest("[data-copy-img]");
-    if (copyImgBtn) {
-      const idx = +copyImgBtn.getAttribute("data-copy-img");
-      copyRawString(buildSceneImagePrompt(S.scenes[idx], idx), copyImgBtn);
-      return;
-    }
-    const copyFlowBtn = e.target.closest("[data-copy-flow]");
-    if (copyFlowBtn) {
-      const idx = +copyFlowBtn.getAttribute("data-copy-flow");
-      copyRawString(buildSceneFlowPrompt(S.scenes[idx], idx), copyFlowBtn);
-    }
-  });
-
-  $("saveAllGridsBtn").addEventListener("click", () => {
-    S.scenes.forEach((_, idx) => setTimeout(() => saveSceneImage(idx), idx * 250));
-    setStatus(`Menyimpan ${S.scenes.length} gambar...`);
-  });
-
-  $("genBtn").addEventListener("click", () => {
-    const txt = $("script").value.trim();
-    const sub = getSubObj();
-    const subj = $("subject").value.trim() || sub.subj;
-    const tone = $("voTone").value;
-    if (txt) {
-      const firstSentence = txt.replace(/\s+/g, " ").split(/[.!?]/)[0].trim();
-      const words = firstSentence.split(" ");
-      const genTitle = words.slice(0, 7).join(" ") + (words.length > 7 ? "..." : "");
-      $("sbTitle").value = genTitle.charAt(0).toUpperCase() + genTitle.slice(1);
-      S.beats = scriptBeats(txt, sub, tone, subj);
-      buildScenes();
-      setStatus(`Tersusun ${S.scenes.length} scene berkesinambungan (${S.dur} detik).`);
-    } else {
-      applySubPreset(true);
-      setStatus(`Template ${getSubObj().n} diterapkan (${S.scenes.length} scene).`);
-    }
-    renderAll();
-  });
-
-  $("themeBtn").addEventListener("click", function () {
-    const root = document.documentElement;
-    const isDark = root.getAttribute("data-theme") === "dark";
-    root.setAttribute("data-theme", isDark ? "light" : "dark");
-    this.textContent = isDark ? "Mode Gelap" : "Mode Terang";
-  });
-
-  async function copyRawString(text, btn) {
-    const oldLabel = btn.textContent;
-    let copied = false;
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      try { await navigator.clipboard.writeText(text); copied = true; } catch (_) {}
-    }
-    if (!copied) {
-      const ta = document.createElement("textarea");
-      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
-      document.body.appendChild(ta); ta.select();
-      try { copied = document.execCommand("copy"); } catch (_) {}
-      document.body.removeChild(ta);
-    }
-    if (copied) {
-      btn.textContent = "Tersalin!";
-      setTimeout(() => { btn.textContent = oldLabel; }, 1400);
-    }
-  }
-
-  $("cpVo").addEventListener("click", function () { copyRawString($("voScript").textContent, this); });
-
-  $("dlSrt").addEventListener("click", () => {
-    let cursor = 0;
-    const srt = S.scenes.map((sc, idx) => {
-      const start = formatSrtTime(cursor);
-      const end = formatSrtTime(cursor + sc.durSec);
-      cursor += sc.durSec;
-      const text = (sc.vo || "").trim() || sc.shots[0].desc;
-      return `${idx + 1}\n${start} --> ${end}\n${text}`;
-    }).join("\n\n");
-    const blob = new Blob([srt], { type: "text/plain;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url; a.download = "storyboard-subtitle.srt";
-    document.body.appendChild(a); a.click(); document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-  });
 
   async function generateScene(idx) {
     const sc = S.scenes[idx];
-    if (!sc || sc.genState === "loading") return false;
+    if (!sc || sc.genState === "loading") return;
 
     sc.genState = "loading";
     sc.genError = "";
-    renderPreviewGrid();
+    renderScenes();
 
     try {
-      const prompt = buildSceneImagePrompt(sc, idx);
+      const prompt = buildGridRequestPrompt(sc);
+      const [charSmall, propSmall, bgSmall] = await Promise.all([
+        shrinkImage(S.refs.char1, 512),
+        shrinkImage(S.refs.prop, 512),
+        shrinkImage(S.refs.bg, 512)
+      ]);
+
       const res = await fetch("/api/generate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ prompt, aspect: S.fmt })
+        body: JSON.stringify({
+          prompt,
+          aspect: S.fmt,
+          refs: { char: charSmall, prop: propSmall, bg: bgSmall },
+          refNotes: {
+            char: (S.refs.char1Name || "").trim(),
+            prop: (S.refs.propName || "").trim(),
+            bg: (S.refs.bgName || "").trim()
+          }
+        })
       });
-      const out = await res.json();
-      if (!res.ok) throw new Error(out.error || "Gagal generate gambar.");
+
+      const raw = await res.text();
+      let out = {};
+      try {
+        out = JSON.parse(raw);
+      } catch (_) {
+        throw new Error(`Respons server tidak valid: ${raw.slice(0, 140)}`);
+      }
+
+      if (!res.ok || !out.image) {
+        throw new Error(out.error || "Gagal membuat gambar.");
+      }
+
       sc.resultImg = out.image;
       sc.genState = "done";
-      setStatus(`Scene ${idx + 1} selesai digenerate.`);
-      renderPreviewGrid();
-      return true;
+      setStatus(`Scene ${idx + 1} (${S.fmt}) berhasil digenerate.`);
+      renderScenes();
     } catch (err) {
       sc.genState = "error";
       sc.genError = err.message;
-      setStatus(`Scene ${idx + 1} gagal: ${err.message}`, true);
-      renderPreviewGrid();
-      return false;
+      setStatus(`Error Scene ${idx + 1}: ${err.message}`, true);
+      renderScenes();
     }
   }
 
-  async function generateAll() {
-    if (genBusy) return;
-    genBusy = true;
-    $("genAllBtn").disabled = true;
+  $("refGrid").addEventListener("change", (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const map = { inChar: "char1", inProp: "prop", inBg: "bg" };
+    const key = map[e.target.id];
+    if (!key) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      S.refs[key] = ev.target.result;
+      buildStoryboard();
+      renderRefs();
+      renderScenes();
+      setStatus("Referensi disinkronkan ke Pratinjau Grid & Prompt.");
+    };
+    reader.readAsDataURL(file);
+  });
+
+  $("refGrid").addEventListener("input", (e) => {
+    const nameKey = e.target.getAttribute("data-refname");
+    if (!nameKey) return;
+    S.refs[nameKey] = e.target.value;
+    buildStoryboard();
+    renderScenes();
+  });
+
+  $("refGrid").addEventListener("click", (e) => {
+    const delBtn = e.target.closest("[data-del]");
+    if (!delBtn) return;
+    S.refs[delBtn.getAttribute("data-del")] = null;
+    buildStoryboard();
+    renderRefs();
+    renderScenes();
+  });
+
+  $("buildBtn").addEventListener("click", () => {
+    buildStoryboard();
+    renderScenes();
+    setStatus(`Pratinjau grid genap (${S.panelsPerScene} panel/scene) & ${S.scenes.length} scene disinkronkan.`);
+  });
+
+  $("styles").addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-style]");
+    if (!btn) return;
+    S.style = btn.getAttribute("data-style");
+    buildStoryboard();
+    renderControls();
+    renderScenes();
+  });
+
+  $("fmts").addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-fmt]");
+    if (!btn) return;
+    S.fmt = btn.getAttribute("data-fmt");
+    buildStoryboard();
+    renderControls();
+    renderScenes();
+    setStatus(`Rasio diubah ke ${FMTS[S.fmt].label}.`);
+  });
+
+  $("dur").addEventListener("input", (e) => {
+    S.dur = Number(e.target.value);
+    buildStoryboard();
+    renderControls();
+    renderScenes();
+  });
+
+  $("evenCount").addEventListener("change", () => {
+    buildStoryboard();
+    renderScenes();
+    setStatus(`Grid scene diatur ke ${S.panelsPerScene} panel genap seragam.`);
+  });
+
+  $("genAllBtn").addEventListener("click", async () => {
     for (let i = 0; i < S.scenes.length; i++) {
-      if (!S.scenes[i].resultImg) {
-        const ok = await generateScene(i);
-        if (!ok) break;
-      }
+      await generateScene(i);
     }
-    genBusy = false;
-    $("genAllBtn").disabled = false;
-  }
-  $("genAllBtn").addEventListener("click", generateAll);
+  });
 
-  function saveSceneImage(idx) {
-    const sc = S.scenes[idx];
-    if (!sc) return;
-    if (!sc.resultImg) { downloadSceneGridPng(idx); return; }
-    const ext = (/^data:image\/(\w+)/.exec(sc.resultImg) || [, "png"])[1].replace("jpeg", "jpg");
-    const slug = ($("sbTitle").value.trim() || "storyboard").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "storyboard";
-    const a = document.createElement("a");
-    a.href = sc.resultImg; a.download = `${slug}-scene-${idx + 1}.${ext}`;
-    document.body.appendChild(a); a.click(); document.body.removeChild(a);
-  }
+  $("scenesBox").addEventListener("click", (e) => {
+    const genBtn = e.target.closest("[data-gen]");
+    if (genBtn) return generateScene(Number(genBtn.getAttribute("data-gen")));
 
-  applySubPreset(true);
-  renderAll();
+    const toggleBtn = e.target.closest("[data-toggle-prompt]");
+    if (toggleBtn) {
+      const idx = Number(toggleBtn.getAttribute("data-toggle-prompt"));
+      S.scenes[idx].showFullPrompt = !S.scenes[idx].showFullPrompt;
+      return renderScenes();
+    }
+
+    const saveBtn = e.target.closest("[data-save]");
+    if (saveBtn) {
+      const idx = Number(saveBtn.getAttribute("data-save"));
+      const sc = S.scenes[idx];
+      if (!sc?.resultImg) return setStatus("Generate gambar dulu sebelum menyimpan.", true);
+      const a = document.createElement("a");
+      a.href = sc.resultImg;
+      a.download = `scene-${idx + 1}-${S.fmt.replace(":", "x")}.png`;
+      a.click();
+    }
+  });
+
+  renderRefs();
+  buildStoryboard();
+  renderControls();
+  renderScenes();
 })();
 </script>
 </body>
