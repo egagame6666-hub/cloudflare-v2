@@ -1,18 +1,17 @@
-# Storyboard Builder Studio — Cloudflare Workers AI Edition
+# Storyboard Builder Studio (Cloudflare Workers AI + Vercel)
 
-## Struktur Folder
-```text
-storyboard-cloudflare/
-├── index.html          # Frontend UI, pemecah skrip multi-scene proporsional & grid dinamis
-├── api/
-│   └── generate.js     # Vercel Serverless Function untuk Cloudflare Workers AI
-└── README.md           # Panduan deploy
-```
+Paket lengkap siap deploy ke branch baru di GitHub (`cloudflare-workers-ai`) agar aplikasi utama di branch `main` tetap utuh tanpa perubahan.
 
-## Langkah Deploy di Vercel (Branch Baru)
-1. Buat branch baru di repository GitHub (misalnya `cloudflare-v2`) dan ekstrak isi ZIP ini ke dalam repository tersebut.
-2. Buka dashboard **Vercel**, pilih project atau klik **Add New... -> Project** lalu pilih branch `cloudflare-v2`.
-3. Masuk ke **Settings -> Environment Variables**, lalu tambahkan:
-   - `CLOUDFLARE_ACCOUNT_ID`: Account ID dari dashboard Cloudflare Workers AI
-   - `CLOUDFLARE_API_TOKEN`: API Token dengan izin Workers AI
-4. Klik **Deploy** (atau **Redeploy** jika project sudah terhubung).
+## Struktur File
+- `index.html` — Aplikasi Storyboard Builder Studio lengkap (12 babak kronologis anti-pengulangan, grid proporsional sesuai durasi, prompt gambar & Flow, VO & `.SRT`, terhubung ke `/api/generate`).
+- `api/generate.js` — Serverless function Vercel yang memanggil Cloudflare Workers AI (`@cf/black-forest-labs/flux-1-schnell`).
+- `package.json` — Konfigurasi ES Module untuk Vercel Serverless Function.
+- `vercel.json` — Konfigurasi batas waktu eksekusi (`maxDuration: 30` detik) untuk endpoint `/api/generate`.
+
+## Langkah Singkat Deploy
+1. Buat branch baru di GitHub (misalnya `cloudflare-workers-ai`) dari branch `main`.
+2. Upload/commit seluruh isi folder ini ke branch `cloudflare-workers-ai`.
+3. Di **Vercel** → **Settings → Environment Variables**, tambahkan:
+   - `CLOUDFLARE_ACCOUNT_ID` = Account ID Cloudflare kamu
+   - `CLOUDFLARE_API_TOKEN` = API Token Cloudflare Workers AI kamu
+4. Deploy branch `cloudflare-workers-ai` di Vercel dan klik tombol **Generate** pada pratinjau scene.
