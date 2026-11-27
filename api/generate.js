@@ -1,104 +1,91 @@
 function buildScenes() {
   const totalScenes = Math.max(1, Math.ceil(S.dur / S.sceneDur));
   const panelsPerScene = S.subMode === "auto" ? (S.sceneDur >= 10 ? 4 : 2) : Number(S.subMode);
-  const totalPanelsNeeded = totalScenes * panelsPerScene;
+  const totalPanels = totalScenes * panelsPerScene;
 
-  const titleVal = ($("sbTitle").value || "").trim();
-  const subjVal = ($("subject").value || "").trim() || "produk utama";
+  const title = ($("sbTitle").value || "").trim() || "Cerita Visual";
+  const subject = ($("subject").value || "").trim() || "subjek utama";
   const rawScript = ($("script").value || "").trim();
 
-  const charDesc = S.refs.char1
-    ? `${(S.refs.char1Name || "").trim() || "karakter sesuai foto referensi"} (mengikuti foto referensi karakter)`
-    : ((S.refs.char1Name || "").trim() || "karakter utama");
-  const propDesc = S.refs.prop
-    ? `${(S.refs.propName || "").trim() || subjVal} (mengikuti foto referensi produk)`
-    : ((S.refs.propName || "").trim() || subjVal);
-  const bgDesc = S.refs.bg
-    ? `${(S.refs.bgName || "").trim() || "latar sesuai foto referensi"} (mengikuti foto referensi latar)`
-    : ((S.refs.bgName || "").trim() || "pencahayaan natural bersih");
+  const charRefName = (S.refs.char1Name || "").trim();
+  const propRefName = (S.refs.propName || "").trim();
+  const bgRefName = (S.refs.bgName || "").trim();
 
-  const combinedText = [titleVal, rawScript].filter(Boolean).join(". ").toLowerCase();
-  const isSkincareReview = /skincare|serum|wajah|glowing|kulit/.test(combinedText);
+  const charIdentity = S.refs.char1
+    ? `${charRefName || "karakter sesuai foto upload"} [referensi karakter terunggah]`
+    : (charRefName || "pemeran utama");
 
-  let rawParts = rawScript
+  const propIdentity = S.refs.prop
+    ? `${propRefName || subject} [referensi produk/objek terunggah]`
+    : (propRefName || subject);
+
+  const bgIdentity = S.refs.bg
+    ? `${bgRefName || "latar sesuai foto upload"} [referensi latar terunggah]`
+    : (bgRefName || "latar sesuai konteks cerita");
+
+  const scriptLines = rawScript
     ? rawScript.split(/[\n.!?]+/).map((s) => s.trim()).filter(Boolean)
     : [];
 
-  let baseSequence;
-  if (rawParts.length >= totalPanelsNeeded) {
-    baseSequence = rawParts.slice(0, totalPanelsNeeded).map((part) => ({
-      text: `${part} — subjek: ${propDesc}, pemeran: ${charDesc}, latar: ${bgDesc}`,
-      vo: part
-    }));
-  } else if (isSkincareReview) {
-    const skincareSteps = [
-      {
-        label: "Membuka kemasan & memperlihatkan produk",
-        vo: `Kita mulai review ${titleVal || subjVal}, buka kemasannya dulu.`
-      },
-      {
-        label: "Menunjukkan tekstur & aplikator/tetesan serum",
-        vo: `Tekstur ${propDesc} terasa ringan dan mudah meresap.`
-      },
-      {
-        label: "Mengoleskan & meratakan ke area wajah dengan lembut",
-        vo: `Saat dipakai di wajah, rasanya nyaman dan tidak lengket.`
-      },
-      {
-        label: "Hasil akhir kulit wajah tampak lebih segar & terawat",
-        vo: `Hasilnya kulit terlihat lebih segar, lembap, dan terawat.`
-      },
-      {
-        label: "Menunjukkan kembali kemasan produk berdampingan dengan ekspresi puas",
-        vo: `Cocok banget untuk perawatan harian yang praktis.`
-      },
-      {
-        label: "Penutup ringkas dengan tampilan akhir yang bersih & natural",
-        vo: `Ini dia hasil pemakaian ${propDesc} dari awal sampai selesai.`
-      }
-    ];
-    const lead = rawParts.length ? `${rawParts.join(" — ")} — ` : "";
-    baseSequence = Array.from({ length: totalPanelsNeeded }, (_, i) => {
-      const stp = skincareSteps[i % skincareSteps.length];
-      return {
-        text: `${lead}${stp.label} untuk ${titleVal || subjVal} (${propDesc}) bersama ${charDesc}, latar ${bgDesc}`,
-        vo: i < rawParts.length ? rawParts[i] : stp.vo
-      };
-    });
-  } else {
-    const topic = titleVal || subjVal;
-    const generalSteps = [
-      "Pembukaan memperlihatkan konteks utama",
-      "Tahap awal mempersiapkan objek/subjek",
-      "Proses inti tindakan secara jelas",
-      "Detail bagian penting dari dekat",
-      "Perkembangan lanjutan yang konsisten",
-      "Hasil akhir dan penutup yang rapi"
-    ];
-    const lead = rawParts.length ? `${rawParts.join(" — ")} — ` : "";
-    baseSequence = Array.from({ length: totalPanelsNeeded }, (_, i) => {
-      const stp = generalSteps[i % generalSteps.length];
-      return {
-        text: `${lead}${stp} pada "${topic}" dengan ${propDesc}, ${charDesc}, latar ${bgDesc}`,
-        vo: i < rawParts.length ? rawParts[i] : `${stp} (${topic})`
-      };
-    });
-  }
+  const shots = ["Wide / Establishing Shot", "Medium Shot", "Close-Up Detail", "Medium / Closing Shot"];
 
-  const shots = ["Medium Shot", "Close-Up", "Detail Macro", "Medium Shot", "Close-Up", "Wide Shot"];
+  const arcRoles = [
+    "Pembukaan — memperkenalkan topik & konteks awal",
+    "Tahap awal — interaksi pertama dengan subjek/produk",
+    "Proses inti — aksi utama & detail penggunaan",
+    "Hasil & penutup — kondisi akhir yang jelas"
+  ];
 
   S.scenes = Array.from({ length: totalScenes }, (_, scIdx) => {
-    const start = scIdx * panelsPerScene;
-    const slice = baseSequence.slice(start, start + panelsPerScene).map((item, idx) => ({
-      shot: shots[(start + idx) % shots.length],
-      desc: item.text,
-      vo: item.vo
-    }));
+    const isFirstScene = scIdx === 0;
+    const isLastScene = scIdx === totalScenes - 1;
+    const scenePhase = totalScenes === 1
+      ? "Alur penuh dari awal sampai akhir"
+      : isFirstScene
+        ? "Awal cerita (pembukaan & pengenalan)"
+        : isLastScene
+          ? "Akhir cerita (hasil akhir & kesimpulan)"
+          : `Lanjutan cerita (tahap ${scIdx + 1} dari ${totalScenes})`;
+
+    const panels = Array.from({ length: panelsPerScene }, (__, pIdx) => {
+      const globalIdx = scIdx * panelsPerScene + pIdx;
+      const roleLabel = arcRoles[pIdx % arcRoles.length];
+      const shot = shots[pIdx % shots.length];
+
+      let scriptBeat = "";
+      if (scriptLines.length > 0) {
+        scriptBeat = scriptLines[globalIdx % scriptLines.length];
+      } else {
+        scriptBeat = `${title} — ${roleLabel}`;
+      }
+
+      const panelDesc = [
+        `[${scenePhase}] ${scriptBeat}`,
+        `Subjek: ${subject} & ${propIdentity}`,
+        `Karakter: ${charIdentity}`,
+        `Latar: ${bgIdentity}`
+      ].join(" | ");
+
+      const voLine = scriptLines[globalIdx]
+        ? scriptLines[globalIdx]
+        : `${scriptBeat} untuk ${subject}.`;
+
+      return {
+        shot,
+        role: roleLabel,
+        scriptBeat,
+        desc: panelDesc,
+        vo: voLine
+      };
+    });
+
     const durThisScene = Math.min(S.sceneDur, Math.max(4, S.dur - scIdx * S.sceneDur));
+
     return {
       durSec: durThisScene,
-      panels: slice,
-      vo: slice.map((b) => b.vo).join(" "),
+      phase: scenePhase,
+      panels,
+      vo: panels.map((p) => p.vo).join(" "),
       resultImg: null,
       genState: "idle",
       genError: ""
@@ -110,41 +97,52 @@ function buildScenePrompt(sc, scIdx) {
   const fmtObj = FMTS[S.fmt];
   const [cols, rows] = fmtObj.grid[sc.panels.length] || [2, 2];
   const st = STYLES[S.style];
-  const titleVal = ($("sbTitle").value || "").trim() || "Storyboard";
-  const subjVal = ($("subject").value || "").trim() || "main subject";
-  const scriptVal = ($("script").value || "").trim();
 
-  const refLines = [];
+  const title = ($("sbTitle").value || "").trim() || "Storyboard";
+  const subject = ($("subject").value || "").trim() || "main subject";
+  const rawScript = ($("script").value || "").trim();
+
+  const refAnchorLines = [];
   if (S.refs.char1) {
-    refLines.push(`Character reference uploaded (${(S.refs.char1Name || "").trim() || "person in uploaded character image"}): keep the exact same person/outfit identity across every panel in this scene.`);
+    refAnchorLines.push(
+      `- CHARACTER UPLOAD ANCHOR (${(S.refs.char1Name || "").trim() || "uploaded character"}): Maintain identical character appearance, face/hair/hijab, and clothing across all ${sc.panels.length} panels.`
+    );
   }
   if (S.refs.prop) {
-    refLines.push(`Product reference uploaded (${(S.refs.propName || "").trim() || subjVal}): keep the exact same product bottle/packaging appearance across every panel.`);
+    refAnchorLines.push(
+      `- PRODUCT UPLOAD ANCHOR (${(S.refs.propName || "").trim() || subject}): Maintain identical product shape, packaging, color, and label design across all ${sc.panels.length} panels.`
+    );
   }
   if (S.refs.bg) {
-    refLines.push(`Background reference uploaded (${(S.refs.bgName || "").trim() || "setting in uploaded background image"}): match this environment consistently.`);
+    refAnchorLines.push(
+      `- BACKGROUND UPLOAD ANCHOR (${(S.refs.bgName || "").trim() || "uploaded background"}): Keep environment, lighting mood, and setting consistent with the uploaded background across all ${sc.panels.length} panels.`
+    );
   }
 
-  const prevSummary = scIdx > 0
-    ? S.scenes[scIdx - 1].panels.map((p) => p.desc).join("; ")
+  const previousScenesSummary = scIdx > 0
+    ? S.scenes
+        .slice(0, scIdx)
+        .map((prevSc, idx) => `Scene ${idx + 1} (${prevSc.phase}): ${prevSc.panels.map((p) => p.scriptBeat).join(" -> ")}`)
+        .join(" || ")
     : "";
 
-  const panelLines = sc.panels.map((p, idx) =>
-    `Panel ${idx + 1} (${p.shot}): ${p.desc}`
-  ).join("\n");
+  const panelPrompts = sc.panels
+    .map((p, i) => `Panel ${i + 1} [${p.shot} | ${p.role}]: ${p.scriptBeat}. Subject "${subject}" with ${S.refs.char1 ? (S.refs.char1Name || "uploaded character") : "main character"} and ${S.refs.prop ? (S.refs.propName || subject) : subject} in ${S.refs.bg ? (S.refs.bgName || "story setting") : "matching scene setting"}.`)
+    .join("\n");
 
   return [
-    `Create a clean ${cols}x${rows} storyboard grid (${sc.panels.length} distinct equal panels) in ${S.fmt} aspect ratio with thin dark borders, reading left-to-right, top-to-bottom.`,
-    `Storyboard Title: ${titleVal}.`,
-    `Main Subject / Product: ${subjVal}.`,
-    scriptVal ? `Script Flow: ${scriptVal}.` : "",
-    refLines.length ? `Visual References:\n${refLines.join("\n")}` : "",
-    `Art Style: ${st.p}.`,
-    prevSummary
-      ? `STRICT CONTINUITY: Do NOT repeat actions from previous scene (${prevSummary}). Each panel must show the next distinct moment:`
-      : "Show a clear step-by-step chronological progression across all panels:",
-    panelLines,
-    `STRICT RULES: NO text, NO words, NO letters, NO numbers, NO captions, NO UI buttons, NO watermarks, and NO unrelated gadgets/props not mentioned in the script.`,
-    `Negative prompt: ${st.x}, text, letters, words, captions, tablet, smartphone, watermark`
+    `Generate a clean ${cols}x${rows} storyboard grid (${sc.panels.length} equal panels) in ${S.fmt} aspect ratio with thin clean borders, ordered left-to-right, top-to-bottom.`,
+    `Title: "${title}".`,
+    `Core Subject: "${subject}".`,
+    rawScript ? `Full Story Script: "${rawScript}".` : "",
+    `Story Progression: This is Scene ${scIdx + 1} of ${S.scenes.length} (${sc.phase}).`,
+    refAnchorLines.length ? `Uploaded Visual Reference Locks:\n${refAnchorLines.join("\n")}` : "",
+    previousScenesSummary
+      ? `STRICT ANTI-REPEAT FROM EARLIER SCENES: Already covered in earlier scenes -> ${previousScenesSummary}. Advance the story forward into new non-repeated actions.`
+      : "Start the story cleanly in Scene 1 and progress step by step across all panels.",
+    `Panel-by-Panel Sequence:\n${panelPrompts}`,
+    `Visual Style: ${st.p}.`,
+    `STRICT RULES: NO text, NO letters, NO words, NO numbers, NO captions, NO UI buttons, NO watermarks, and NO random unrelated props inside any panel.`,
+    `Negative prompt: ${st.x}, text, letters, words, captions, watermarks, duplicate frame`
   ].filter(Boolean).join("\n");
 }
