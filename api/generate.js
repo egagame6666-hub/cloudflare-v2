@@ -1,92 +1,78 @@
-function buildScenes() {
-  const totalScenes = Math.max(1, Math.ceil(S.dur / S.sceneDur));
-  const panelsPerScene = S.subMode === "auto" ? (S.sceneDur >= 10 ? 4 : 2) : Number(S.subMode);
-  const totalPanelsNeeded = totalScenes * panelsPerScene;
-
-  const rawScript = $("script").value.trim();
-  const subj = $("subject").value.trim() || "subjek utama";
-  const charLabel = S.refs.char1 ? (S.refs.char1Name || "karakter sesuai foto referensi") : "karakter utama";
-  const propLabel = S.refs.prop ? (S.refs.propName || subj) : subj;
-  const bgLabel = S.refs.bg ? (S.refs.bgName || "latar sesuai foto referensi") : "suasana natural";
-
-  let parts = rawScript
-    ? rawScript.split(/[\n.!?]+/).map((s) => s.trim()).filter(Boolean)
-    : [];
-
-  const stages = [
-    `Pembukaan memperlihatkan ${charLabel} bersama ${propLabel} di ${bgLabel}`,
-    `Tahap awal membuka/mempersiapkan ${propLabel} dengan jelas`,
-    `Proses pemakaian atau interaksi langsung dengan ${propLabel}`,
-    `Detail tekstur dan hasil pemakaian pada ${propLabel}`,
-    `Ekspresi dan suasana lanjutan setelah mencoba ${propLabel}`,
-    `Penutup hasil akhir yang rapi dan meyakinkan bersama ${propLabel}`
-  ];
-
-  const beats = [];
-  const shots = ["Medium Shot", "Close-Up", "Detail Macro", "Medium Shot", "Close-Up", "Wide Shot"];
-
-  for (let i = 0; i < totalPanelsNeeded; i++) {
-    const shot = shots[i % shots.length];
-    let desc = "";
-    let vo = "";
-
-    if (parts.length > 0) {
-      const baseLine = parts[i % parts.length];
-      const stageNote = parts.length < totalPanelsNeeded
-        ? ` — ${stages[i % stages.length]}`
-        : "";
-      desc = `${baseLine}${stageNote}`;
-      vo = i < parts.length ? baseLine : `${baseLine} (${stages[i % stages.length]})`;
-    } else {
-      desc = `${stages[i % stages.length]} (${propLabel})`;
-      vo = stages[i % stages.length];
-    }
-
-    beats.push({ shot, desc, vo });
+export default async function handler(req, res) {
+  if (req.method !== "POST") {
+    return res.status(405).json({ error: "Gunakan metode POST." });
   }
 
-  S.scenes = Array.from({ length: totalScenes }, (_, scIdx) => {
-    const start = scIdx * panelsPerScene;
-    const slice = beats.slice(start, start + panelsPerScene);
-    const durThisScene = Math.min(S.sceneDur, Math.max(4, S.dur - scIdx * S.sceneDur));
-    return {
-      durSec: durThisScene,
-      panels: slice,
-      vo: slice.map((b) => b.vo).join(" "),
-      resultImg: null,
-      genState: "idle",
-      genError: ""
-    };
-  });
-}
+  const accountId = (process.env.CLOUDFLARE_ACCOUNT_ID || "").trim();
+  const apiToken = (process.env.CLOUDFLARE_API_TOKEN || "").trim();
 
-function buildScenePrompt(sc, scIdx) {
-  const fmtObj = FMTS[S.fmt];
-  const [cols, rows] = fmtObj.grid[sc.panels.length] || [2, 2];
-  const st = STYLES[S.style];
-  const subj = $("subject").value.trim() || "main subject";
+  if (!accountId || !apiToken) {
+    return res.status(500).json({
+      error: "CLOUDFLARE_ACCOUNT_ID atau CLOUDFLARE_API_TOKEN belum diatur di Vercel."
+    });
+  }
 
-  const refSpecs = [];
-  if (S.refs.char1) refSpecs.push(`uploaded character reference (${S.refs.char1Name || "main character"})`);
-  if (S.refs.prop)  refSpecs.push(`uploaded product reference (${S.refs.propName || subj})`);
-  if (S.refs.bg)    refSpecs.push(`uploaded background/location reference (${S.refs.bgName || "setting"})`);
+  try {
+    const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {});
+    const { prompt, aspect = "9:16" } = body;
 
-  const prevSummary = scIdx > 0
-    ? S.scenes[scIdx - 1].panels.map((p) => p.desc).join("; ")
-    : "";
+    if (!prompt || typeof prompt !== "string") {
+      return res.status(400).json({ error: "Prompt tidak boleh kosong." });
+    }
 
-  const panelLines = sc.panels.map((p, idx) =>
-    `Panel ${idx + 1} (${p.shot}): ${p.desc}`
-  ).join("\n");
+    const finalPrompt = `${prompt.slice(0, 1800)}\nAspect ratio: ${aspect}.`;
+    const model = "@cf/black-forest-labs/flux-1-schnell";
+    const cfUrl = `https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run/${model}`;
 
-  return [
-    `Clean ${cols}x${rows} storyboard grid (${sc.panels.length} distinct equal panels) in ${S.fmt} aspect ratio with thin dark borders, reading left-to-right, top-to-bottom.`,
-    `Core subject: ${subj}.`,
-    refSpecs.length ? `Uploaded visual references to match consistently: ${refSpecs.join(", ")}.` : "",
-    `Visual style: ${st.p}.`,
-    prevSummary ? `DO NOT REPEAT previous scene actions (${prevSummary}). Show strictly progressive new moments:` : "Show progressive sequential actions across panels:",
-    panelLines,
-    `STRICT RULE: Zero text, zero letters, zero words, zero captions, zero UI overlays, zero watermarks anywhere in the image.`,
-    `Negative prompt: ${st.x}, text, letters, words, gibberish, watermark, logo text`
-  ].filter(Boolean).join("\n");
+    const cfRes = await fetch(cfUrl, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiToken}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ prompt: finalPrompt })
+    });
+
+    const rawText = await cfRes.text();
+
+    if (!cfRes.ok) {
+      return res.status(cfRes.status).json({
+        error: `Cloudflare API error (${cfRes.status}): ${rawText.slice(0, 300)}`
+      });
+    }
+
+    // Coba parse sebagai JSON terlebih dahulu
+    try {
+      const parsed = JSON.parse(rawText);
+      const imgField = parsed?.result?.image ?? parsed?.image ?? null;
+
+      if (typeof imgField === "string" && imgField.length > 0) {
+        const dataUrl = imgField.startsWith("data:")
+          ? imgField
+          : `data:image/png;base64,${imgField}`;
+        return res.status(200).json({ image: dataUrl });
+      }
+
+      return res.status(502).json({
+        error: "Respons JSON Cloudflare tidak berisi field gambar yang diharapkan."
+      });
+    } catch (_) {
+      // Jika bukan JSON, anggap rawText adalah string base64 gambar atau raw binary
+      const trimmed = rawText.trim();
+      if (/^[A-Za-z0-9+/=]+$/.test(trimmed) && trimmed.length > 100) {
+        return res.status(200).json({ image: `data:image/png;base64,${trimmed}` });
+      }
+
+      const buf = Buffer.from(rawText, "binary");
+      if (buf.length > 100) {
+        return res.status(200).json({ image: `data:image/png;base64,${buf.toString("base64")}` });
+      }
+
+      return res.status(502).json({ error: "Format respons Cloudflare tidak dikenali." });
+    }
+  } catch (err) {
+    return res.status(500).json({
+      error: err?.message || "Kesalahan internal pada /api/generate."
+    });
+  }
 }
