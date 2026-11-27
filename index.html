@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Storyboard Studio — Reference &amp; Complex Prompt Builder</title>
+<title>Storyboard Studio — Combined Character, Product &amp; Background</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;700;800&display=swap">
 <style>
   :root {
@@ -52,7 +52,6 @@
   .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   @media (max-width: 540px) { .two-col { grid-template-columns: 1fr; } }
 
-  /* Upload Referensi */
   .ref-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
   @media (max-width: 620px) { .ref-grid { grid-template-columns: 1fr; } }
   .ref-card {
@@ -76,7 +75,6 @@
     border-radius: 6px; padding: 2px 7px; font-size: 0.7rem; font-weight: 700; cursor: pointer;
   }
 
-  /* Gaya & Rasio */
   .styles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
   @media (max-width: 540px) { .styles { grid-template-columns: repeat(2, 1fr); } }
   .style-btn {
@@ -93,7 +91,6 @@
   }
   .chip[aria-pressed="true"] { background: var(--acc); color: var(--acc-ink); border-color: var(--acc); font-weight: 700; }
 
-  /* Tombol & Status */
   .btn {
     padding: 10px 14px; border: 0; border-radius: 10px; background: var(--acc);
     color: var(--acc-ink); font: inherit; font-size: 0.85rem; font-weight: 700;
@@ -105,7 +102,6 @@
   .status { font-size: 0.84rem; color: var(--acc); margin-top: 8px; min-height: 1.2em; }
   .status.err { color: var(--warn); }
 
-  /* Scene & Grid */
   .scenes { display: flex; flex-direction: column; gap: 18px; }
   .scene-box {
     background: var(--card-alt); border: 1.5px solid var(--line);
@@ -119,10 +115,27 @@
     margin: 0 auto; display: grid; gap: 8px; padding: 8px;
     background: #070b10; border-radius: 12px; border: 1px solid var(--line);
   }
+
+  /* Komposit Latar + Karakter + Produk per Panel */
   .panel-tile {
+    position: relative; overflow: hidden;
     background: linear-gradient(150deg, #1e293b, #0f172a);
     border: 1px solid #2d3c4f; border-radius: 8px; padding: 10px;
-    min-height: 145px; display: flex; flex-direction: column; justify-content: space-between; gap: 6px;
+    min-height: 165px; display: flex; flex-direction: column; justify-content: space-between; gap: 6px;
+  }
+  .tile-bg-layer {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: cover; opacity: 0.28; pointer-events: none;
+  }
+  .tile-scrim {
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(11,16,21,0.58) 0%, rgba(11,16,21,0.86) 100%);
+    pointer-events: none;
+  }
+  .tile-content {
+    position: relative; z-index: 2;
+    display: flex; flex-direction: column; justify-content: space-between;
+    height: 100%; gap: 6px;
   }
   .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
   .panel-num {
@@ -131,20 +144,20 @@
   }
   .panel-shot { font-size: 0.68rem; color: var(--acc); font-weight: 700; text-align: right; }
 
-  /* Thumbnail Referensi di dalam Pratinjau Grid */
-  .tile-refs { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-  .tile-thumb {
+  .combo-strip {
+    display: flex; align-items: center; gap: 5px; flex-wrap: wrap;
+    background: rgba(11,16,21,0.65); padding: 5px; border-radius: 7px; border: 1px solid rgba(255,255,255,0.08);
+  }
+  .combo-thumb {
     width: 34px; height: 34px; border-radius: 6px; object-fit: cover;
     border: 1.5px solid var(--acc); background: #0b1015;
   }
-  .tile-badge {
-    font-size: 0.66rem; background: var(--acc-soft); color: var(--acc);
-    padding: 2px 6px; border-radius: 5px; font-weight: 700;
-  }
+  .combo-plus { font-size: 0.78rem; font-weight: 800; color: var(--warn); }
+  .combo-label { font-size: 0.64rem; color: var(--acc); font-weight: 700; }
 
   .panel-prompt {
-    font-size: 0.71rem; line-height: 1.35; color: #e2e8f0;
-    background: rgba(0,0,0,0.48); padding: 7px; border-radius: 6px;
+    font-size: 0.7rem; line-height: 1.35; color: #e2e8f0;
+    background: rgba(0,0,0,0.58); padding: 7px; border-radius: 6px;
   }
   .generated-img {
     display: block; width: 100%; border-radius: 12px;
@@ -153,7 +166,7 @@
   .loading-mask {
     position: absolute; inset: 0; border-radius: 12px;
     background: rgba(11,16,21,0.82); color: var(--acc);
-    display: grid; place-items: center; font-weight: 800; text-align: center; padding: 12px;
+    display: grid; place-items: center; font-weight: 800; text-align: center; padding: 12px; z-index: 5;
   }
   .err-msg { color: var(--warn); font-size: 0.8rem; font-weight: 600; }
   .prompt-box {
@@ -168,12 +181,11 @@
 <main>
   <div class="topbar">
     <h1>Storyboard Studio</h1>
-    <div class="sub">Referensi Karakter, Produk &amp; Latar • Prompt Kompleks Otomatis • Grid Dinamis</div>
+    <div class="sub">Gabungan Karakter + Produk + Latar • Prompt Kompleks Otomatis • Grid Dinamis</div>
   </div>
 
   <div class="layout">
     <div>
-      <!-- 1. Referensi Visual -->
       <div class="card">
         <div class="card-head">
           <h2 class="title-row"><span class="badge">1</span> Referensi Gambar (Karakter, Produk, Latar)</h2>
@@ -181,7 +193,6 @@
         <div class="ref-grid" id="refGrid"></div>
       </div>
 
-      <!-- 2. Skrip Sederhana -> Prompt Kompleks -->
       <div class="card">
         <div class="card-head">
           <h2 class="title-row"><span class="badge">2</span> Judul, Subjek &amp; Skrip Alur Cerita</h2>
@@ -193,18 +204,17 @@
           </div>
           <div>
             <label class="lbl" for="subject">Subjek / Produk Utama</label>
-            <input type="text" id="subject" placeholder="Contoh: botol serum pencerah">
+            <input type="text" id="subject" placeholder="Contoh: botol serum wajah">
           </div>
         </div>
-        <label class="lbl" for="script">Skrip / Alur Cerita Sederhana (pisahkan langkah dengan koma, titik, atau enter)</label>
-        <textarea id="script" placeholder="Contoh: buka kemasan serum, teteskan ke telapak tangan, oleskan ke wajah, kulit tampak segar bercahaya"></textarea>
+        <label class="lbl" for="script">Skrip / Alur Cerita Sederhana</label>
+        <textarea id="script" placeholder="Contoh: buka kemasan serum, teteskan ke tangan, oleskan ke wajah, kulit tampak segar bercahaya"></textarea>
         <div style="margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap;">
-          <button class="btn" id="buildBtn" type="button">Buat Prompt Kompleks &amp; Grid</button>
+          <button class="btn" id="buildBtn" type="button">Gabungkan &amp; Buat Prompt Grid</button>
         </div>
         <div class="status" id="status"></div>
       </div>
 
-      <!-- 3. Gaya Visual -->
       <div class="card">
         <div class="card-head">
           <h2 class="title-row"><span class="badge">3</span> Gaya Visual</h2>
@@ -212,7 +222,6 @@
         <div class="styles" id="styles"></div>
       </div>
 
-      <!-- 4. Rasio & Durasi -->
       <div class="card">
         <div class="card-head">
           <h2 class="title-row"><span class="badge">4</span> Rasio &amp; Pengaturan Grid</h2>
@@ -237,11 +246,10 @@
       </div>
     </div>
 
-    <!-- Kolom Pratinjau & Generate -->
     <div class="sticky">
       <div class="card">
         <div class="card-head">
-          <h2 class="title-row">Pratinjau Grid &amp; Hasil Generate</h2>
+          <h2 class="title-row">Pratinjau Grid Gabungan &amp; Hasil Generate</h2>
           <button class="btn sm" id="genAllBtn" type="button">Generate Semua Scene</button>
         </div>
         <div class="scenes" id="scenesBox"></div>
@@ -268,10 +276,10 @@
   };
 
   const CAMERAS = [
-    "Wide establishing shot",
-    "Medium shot from eye level",
-    "Close-up detail shot",
-    "Medium-close shot showing clear result"
+    "Wide establishing shot combining character, product & setting",
+    "Medium shot showing character interacting with the product",
+    "Close-up detail shot highlighting product and application",
+    "Medium-close shot showing final result with character & product"
   ];
 
   const S = {
@@ -335,7 +343,7 @@
           </div>
           <label class="dropzone" for="${d.inputId}">
             ${img
-              ? `<img src="${img}" alt="${d.label}"><span class="ref-tag">Aktif di Grid</span>`
+              ? `<img src="${img}" alt="${d.label}"><span class="ref-tag">Digabung</span>`
               : `<b>+ Upload ${d.label}</b><span>JPG / PNG</span>`}
           </label>
           <input type="file" id="${d.inputId}" accept="image/*" hidden>
@@ -352,23 +360,23 @@
     const camera = CAMERAS[panelIndex % CAMERAS.length];
 
     const charDesc = S.refs.char1
-      ? `${(S.refs.char1Name || "").trim() || "uploaded character"} (matching uploaded character photo)`
+      ? `${(S.refs.char1Name || "").trim() || "uploaded character"} (exact character from uploaded character photo)`
       : ((S.refs.char1Name || "").trim() || "main character");
 
     const propDesc = S.refs.prop
-      ? `${(S.refs.propName || "").trim() || subject || "uploaded product"} (matching uploaded product photo)`
+      ? `${(S.refs.propName || "").trim() || subject || "uploaded product"} (exact product from uploaded product photo)`
       : ((S.refs.propName || "").trim() || subject || "main product");
 
     const bgDesc = S.refs.bg
-      ? `${(S.refs.bgName || "").trim() || "uploaded background"} (matching uploaded background photo)`
-      : ((S.refs.bgName || "").trim() || "clean cohesive setting");
+      ? `${(S.refs.bgName || "").trim() || "uploaded background"} (exact setting from uploaded background photo)`
+      : ((S.refs.bgName || "").trim() || "clean matching background");
 
     const contextBits = [
-      title ? `context: ${title}` : "",
-      subject ? `focus subject: ${subject}` : "",
-      `character: ${charDesc}`,
-      `product/object: ${propDesc}`,
-      `environment: ${bgDesc}`
+      title ? `topic: ${title}` : "",
+      subject ? `subject: ${subject}` : "",
+      `combined character: ${charDesc}`,
+      `combined product: ${propDesc}`,
+      `combined background: ${bgDesc}`
     ].filter(Boolean).join(", ");
 
     return `${camera}, scene ${sceneIndex + 1} panel ${panelIndex + 1} (step ${indexInTotal + 1}): ${stepText}; ${contextBits}; ${st.p}; no text, no captions, no UI, no watermark.`;
@@ -383,7 +391,7 @@
     const subject = ($("subject").value || "").trim();
     const rawScript = ($("script").value || "").trim();
 
-    const baseTopic = [title, subject].filter(Boolean).join(" - ") || "alur cerita visual";
+    const baseTopic = [title, subject].filter(Boolean).join(" - ") || "alur cerita gabungan";
     const parsedSteps = rawScript
       ? rawScript.split(/\n+|[.!?]+|,\s*/).map((s) => s.trim()).filter(Boolean)
       : [];
@@ -395,10 +403,10 @@
         steps.push(
           i < parsedSteps.length
             ? sText
-            : `${sText} (kelanjutan momen tahap ${Math.floor(i / parsedSteps.length) + 1})`
+            : `${sText} (lanjutan gabungan tahap ${Math.floor(i / parsedSteps.length) + 1})`
         );
       } else {
-        steps.push(`${baseTopic} — momen berurutan bagian ${i + 1} dari ${totalPanels}`);
+        steps.push(`${baseTopic} — momen gabungan bagian ${i + 1} dari ${totalPanels}`);
       }
     }
 
@@ -431,10 +439,10 @@
     const [cols, rows] = fmtObj.grid[sc.panels.length] || [2, 2];
     const st = STYLES[S.style];
 
-    const refRules = [];
-    if (S.refs.char1) refRules.push(`Uploaded Character (${S.refs.char1Name || "character reference"}): keep identical character appearance across all panels.`);
-    if (S.refs.prop)  refRules.push(`Uploaded Product (${S.refs.propName || $("subject").value.trim() || "product reference"}): keep identical product across all panels.`);
-    if (S.refs.bg)    refRules.push(`Uploaded Background (${S.refs.bgName || "background reference"}): keep consistent setting across all panels.`);
+    const fusionRules = [];
+    if (S.refs.char1) fusionRules.push(`- Character (${S.refs.char1Name || "uploaded character"}): keep identical character across every panel.`);
+    if (S.refs.prop)  fusionRules.push(`- Product (${S.refs.propName || $("subject").value.trim() || "uploaded product"}): keep identical product across every panel.`);
+    if (S.refs.bg)    fusionRules.push(`- Background (${S.refs.bgName || "uploaded background"}): keep consistent background across every panel.`);
 
     const panelBlock = sc.panels
       .map((p, i) => `Panel ${i + 1}: ${p.complexPrompt}`)
@@ -442,7 +450,7 @@
 
     return [
       `Create a clean ${cols}x${rows} grid of ${sc.panels.length} distinct equal panels in ${S.fmt} aspect ratio with crisp thin borders, ordered left-to-right, top-to-bottom.`,
-      refRules.length ? `Reference Consistency:\n${refRules.join("\n")}` : "",
+      fusionRules.length ? `Combined Reference Rules:\n${fusionRules.join("\n")}` : "",
       `Panels:\n${panelBlock}`,
       `Visual Style: ${st.p}.`,
       `STRICT: NO text, NO letters, NO words, NO captions, NO UI buttons, NO watermarks inside any panel.`,
@@ -467,23 +475,30 @@
     $("scenesBox").innerHTML = S.scenes.map((sc, scIdx) => {
       const [cols, rows] = fmtObj.grid[sc.panels.length] || [2, 2];
 
-      const refThumbsHtml = (S.refs.char1 || S.refs.prop || S.refs.bg)
-        ? `<div class="tile-refs">
-            ${S.refs.char1 ? `<img class="tile-thumb" src="${S.refs.char1}" title="Karakter">` : ""}
-            ${S.refs.prop  ? `<img class="tile-thumb" src="${S.refs.prop}" title="Produk">` : ""}
-            ${S.refs.bg    ? `<img class="tile-thumb" src="${S.refs.bg}" title="Latar">` : ""}
-            <span class="tile-badge">Ref Aktif</span>
+      const comboParts = [];
+      if (S.refs.char1) comboParts.push(`<img class="combo-thumb" src="${S.refs.char1}" title="Karakter">`);
+      if (S.refs.prop)  comboParts.push(`<img class="combo-thumb" src="${S.refs.prop}" title="Produk">`);
+      if (S.refs.bg)    comboParts.push(`<img class="combo-thumb" src="${S.refs.bg}" title="Latar">`);
+
+      const comboHtml = comboParts.length
+        ? `<div class="combo-strip">
+            ${comboParts.join('<span class="combo-plus">+</span>')}
+            <span class="combo-label">Gabungan Ref</span>
           </div>`
         : "";
 
       const tilesHtml = sc.panels.map((p, idx) => `
         <div class="panel-tile">
-          <div class="panel-head">
-            <span class="panel-num">${idx + 1}</span>
-            <span class="panel-shot">${p.shot}</span>
+          ${S.refs.bg ? `<img class="tile-bg-layer" src="${S.refs.bg}" alt="Latar">` : ""}
+          <div class="tile-scrim"></div>
+          <div class="tile-content">
+            <div class="panel-head">
+              <span class="panel-num">${idx + 1}</span>
+              <span class="panel-shot">${p.shot}</span>
+            </div>
+            ${comboHtml}
+            <div class="panel-prompt">${p.complexPrompt}</div>
           </div>
-          ${refThumbsHtml}
-          <div class="panel-prompt">${p.complexPrompt}</div>
         </div>
       `).join("");
 
@@ -500,7 +515,7 @@
 
           <div class="visual-stage">
             ${stageContent}
-            ${sc.genState === "loading" ? `<div class="loading-mask">Membaca foto referensi &amp; generating grid…</div>` : ""}
+            ${sc.genState === "loading" ? `<div class="loading-mask">Menggabungkan referensi &amp; generating grid…</div>` : ""}
           </div>
 
           ${sc.genError ? `<div class="err-msg">${sc.genError}</div>` : ""}
@@ -543,11 +558,7 @@
         body: JSON.stringify({
           prompt,
           aspect: S.fmt,
-          refs: {
-            char: charSmall,
-            prop: propSmall,
-            bg: bgSmall
-          }
+          refs: { char: charSmall, prop: propSmall, bg: bgSmall }
         })
       });
 
@@ -565,7 +576,7 @@
 
       sc.resultImg = out.image;
       sc.genState = "done";
-      setStatus(`Scene ${idx + 1} berhasil digenerate sesuai referensi upload.`);
+      setStatus(`Scene ${idx + 1} selesai digenerate.`);
       renderScenes();
     } catch (err) {
       sc.genState = "error";
@@ -575,7 +586,6 @@
     }
   }
 
-  // Events
   $("refGrid").addEventListener("change", (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -588,7 +598,7 @@
       buildStoryboard();
       renderRefs();
       renderScenes();
-      setStatus("Foto referensi terpasang dan langsung tampil di Pratinjau Grid.");
+      setStatus("Referensi digabung ke Pratinjau Grid.");
     };
     reader.readAsDataURL(file);
   });
@@ -613,7 +623,7 @@
   $("buildBtn").addEventListener("click", () => {
     buildStoryboard();
     renderScenes();
-    setStatus(`Prompt kompleks & ${S.scenes.length} scene grid berhasil disusun.`);
+    setStatus(`Prompt gabungan & ${S.scenes.length} scene grid berhasil disusun.`);
   });
 
   $("styles").addEventListener("click", (e) => {
@@ -675,7 +685,6 @@
     }
   });
 
-  // Init
   renderRefs();
   buildStoryboard();
   renderControls();
