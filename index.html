@@ -122,16 +122,28 @@
   .panel-tile {
     background: linear-gradient(150deg, #1e293b, #0f172a);
     border: 1px solid #2d3c4f; border-radius: 8px; padding: 10px;
-    min-height: 125px; display: flex; flex-direction: column; justify-content: space-between; gap: 6px;
+    min-height: 145px; display: flex; flex-direction: column; justify-content: space-between; gap: 6px;
   }
-  .panel-head { display: flex; justify-content: space-between; align-items: center; }
+  .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
   .panel-num {
     width: 22px; height: 22px; border-radius: 5px; background: #fff; color: #090d16;
-    font-weight: 800; font-size: 0.78rem; display: grid; place-items: center;
+    font-weight: 800; font-size: 0.78rem; display: grid; place-items: center; flex-shrink: 0;
   }
-  .panel-shot { font-size: 0.7rem; color: var(--acc); font-weight: 700; }
+  .panel-shot { font-size: 0.68rem; color: var(--acc); font-weight: 700; text-align: right; }
+
+  /* Thumbnail Referensi di dalam Pratinjau Grid */
+  .tile-refs { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .tile-thumb {
+    width: 34px; height: 34px; border-radius: 6px; object-fit: cover;
+    border: 1.5px solid var(--acc); background: #0b1015;
+  }
+  .tile-badge {
+    font-size: 0.66rem; background: var(--acc-soft); color: var(--acc);
+    padding: 2px 6px; border-radius: 5px; font-weight: 700;
+  }
+
   .panel-prompt {
-    font-size: 0.72rem; line-height: 1.35; color: #e2e8f0;
+    font-size: 0.71rem; line-height: 1.35; color: #e2e8f0;
     background: rgba(0,0,0,0.48); padding: 7px; border-radius: 6px;
   }
   .generated-img {
@@ -140,8 +152,8 @@
   }
   .loading-mask {
     position: absolute; inset: 0; border-radius: 12px;
-    background: rgba(11,16,21,0.78); color: var(--acc);
-    display: grid; place-items: center; font-weight: 800;
+    background: rgba(11,16,21,0.82); color: var(--acc);
+    display: grid; place-items: center; font-weight: 800; text-align: center; padding: 12px;
   }
   .err-msg { color: var(--warn); font-size: 0.8rem; font-weight: 600; }
   .prompt-box {
@@ -283,6 +295,23 @@
     el.className = "status" + (isErr ? " err" : "");
   }
 
+  function shrinkImage(dataUrl, maxSide = 512) {
+    return new Promise((resolve) => {
+      if (!dataUrl) return resolve(null);
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL("image/jpeg", 0.82));
+      };
+      img.onerror = () => resolve(null);
+      img.src = dataUrl;
+    });
+  }
+
   function getPanelsPerScene() {
     if (S.sceneDur <= 5) return 2;
     if (S.sceneDur >= 15) return 6;
@@ -291,9 +320,9 @@
 
   function renderRefs() {
     const defs = [
-      { key: "char1", inputId: "inChar", label: "Karakter", nameKey: "char1Name", ph: "Ciri karakter (mis. wanita hijab krem)" },
-      { key: "prop",  inputId: "inProp", label: "Produk",   nameKey: "propName",  ph: "Ciri produk (mis. botol serum kaca)" },
-      { key: "bg",    inputId: "inBg",   label: "Latar",    nameKey: "bgName",    ph: "Ciri latar (mis. meja rias terang)" }
+      { key: "char1", inputId: "inChar", label: "Karakter", nameKey: "char1Name", ph: "Nama/ciri karakter (opsional)" },
+      { key: "prop",  inputId: "inProp", label: "Produk",   nameKey: "propName",  ph: "Nama/ciri produk (opsional)" },
+      { key: "bg",    inputId: "inBg",   label: "Latar",    nameKey: "bgName",    ph: "Nama/ciri latar (opsional)" }
     ];
 
     $("refGrid").innerHTML = defs.map((d) => {
@@ -306,7 +335,7 @@
           </div>
           <label class="dropzone" for="${d.inputId}">
             ${img
-              ? `<img src="${img}" alt="${d.label}"><span class="ref-tag">Terpasang</span>`
+              ? `<img src="${img}" alt="${d.label}"><span class="ref-tag">Aktif di Grid</span>`
               : `<b>+ Upload ${d.label}</b><span>JPG / PNG</span>`}
           </label>
           <input type="file" id="${d.inputId}" accept="image/*" hidden>
@@ -323,15 +352,15 @@
     const camera = CAMERAS[panelIndex % CAMERAS.length];
 
     const charDesc = S.refs.char1
-      ? `${(S.refs.char1Name || "").trim() || "uploaded character"} (exact same character appearance as uploaded character reference)`
-      : ((S.refs.char1Name || "").trim() || "main person");
+      ? `${(S.refs.char1Name || "").trim() || "uploaded character"} (matching uploaded character photo)`
+      : ((S.refs.char1Name || "").trim() || "main character");
 
     const propDesc = S.refs.prop
-      ? `${(S.refs.propName || "").trim() || subject || "uploaded product"} (exact same product shape and packaging as uploaded product reference)`
+      ? `${(S.refs.propName || "").trim() || subject || "uploaded product"} (matching uploaded product photo)`
       : ((S.refs.propName || "").trim() || subject || "main product");
 
     const bgDesc = S.refs.bg
-      ? `${(S.refs.bgName || "").trim() || "uploaded background"} (consistent with uploaded background reference)`
+      ? `${(S.refs.bgName || "").trim() || "uploaded background"} (matching uploaded background photo)`
       : ((S.refs.bgName || "").trim() || "clean cohesive setting");
 
     const contextBits = [
@@ -397,13 +426,13 @@
     });
   }
 
-  function buildGridRequestPrompt(sc, scIdx) {
+  function buildGridRequestPrompt(sc) {
     const fmtObj = FMTS[S.fmt];
     const [cols, rows] = fmtObj.grid[sc.panels.length] || [2, 2];
     const st = STYLES[S.style];
 
     const refRules = [];
-    if (S.refs.char1) refRules.push(`Uploaded Character (${S.refs.char1Name || "character reference"}): keep identical character across all panels.`);
+    if (S.refs.char1) refRules.push(`Uploaded Character (${S.refs.char1Name || "character reference"}): keep identical character appearance across all panels.`);
     if (S.refs.prop)  refRules.push(`Uploaded Product (${S.refs.propName || $("subject").value.trim() || "product reference"}): keep identical product across all panels.`);
     if (S.refs.bg)    refRules.push(`Uploaded Background (${S.refs.bgName || "background reference"}): keep consistent setting across all panels.`);
 
@@ -438,12 +467,22 @@
     $("scenesBox").innerHTML = S.scenes.map((sc, scIdx) => {
       const [cols, rows] = fmtObj.grid[sc.panels.length] || [2, 2];
 
+      const refThumbsHtml = (S.refs.char1 || S.refs.prop || S.refs.bg)
+        ? `<div class="tile-refs">
+            ${S.refs.char1 ? `<img class="tile-thumb" src="${S.refs.char1}" title="Karakter">` : ""}
+            ${S.refs.prop  ? `<img class="tile-thumb" src="${S.refs.prop}" title="Produk">` : ""}
+            ${S.refs.bg    ? `<img class="tile-thumb" src="${S.refs.bg}" title="Latar">` : ""}
+            <span class="tile-badge">Ref Aktif</span>
+          </div>`
+        : "";
+
       const tilesHtml = sc.panels.map((p, idx) => `
         <div class="panel-tile">
           <div class="panel-head">
             <span class="panel-num">${idx + 1}</span>
             <span class="panel-shot">${p.shot}</span>
           </div>
+          ${refThumbsHtml}
           <div class="panel-prompt">${p.complexPrompt}</div>
         </div>
       `).join("");
@@ -461,7 +500,7 @@
 
           <div class="visual-stage">
             ${stageContent}
-            ${sc.genState === "loading" ? `<div class="loading-mask">Generating gambar grid…</div>` : ""}
+            ${sc.genState === "loading" ? `<div class="loading-mask">Membaca foto referensi &amp; generating grid…</div>` : ""}
           </div>
 
           ${sc.genError ? `<div class="err-msg">${sc.genError}</div>` : ""}
@@ -476,7 +515,7 @@
             <button class="btn alt sm" type="button" data-save="${scIdx}">Simpan Gambar</button>
           </div>
 
-          ${sc.showFullPrompt ? `<pre class="prompt-box">${buildGridRequestPrompt(sc, scIdx)}</pre>` : ""}
+          ${sc.showFullPrompt ? `<pre class="prompt-box">${buildGridRequestPrompt(sc)}</pre>` : ""}
         </div>
       `;
     }).join("");
@@ -491,11 +530,25 @@
     renderScenes();
 
     try {
-      const prompt = buildGridRequestPrompt(sc, idx);
+      const prompt = buildGridRequestPrompt(sc);
+      const [charSmall, propSmall, bgSmall] = await Promise.all([
+        shrinkImage(S.refs.char1, 512),
+        shrinkImage(S.refs.prop, 512),
+        shrinkImage(S.refs.bg, 512)
+      ]);
+
       const res = await fetch("/api/generate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ prompt, aspect: S.fmt })
+        body: JSON.stringify({
+          prompt,
+          aspect: S.fmt,
+          refs: {
+            char: charSmall,
+            prop: propSmall,
+            bg: bgSmall
+          }
+        })
       });
 
       const raw = await res.text();
@@ -512,7 +565,7 @@
 
       sc.resultImg = out.image;
       sc.genState = "done";
-      setStatus(`Scene ${idx + 1} berhasil digenerate.`);
+      setStatus(`Scene ${idx + 1} berhasil digenerate sesuai referensi upload.`);
       renderScenes();
     } catch (err) {
       sc.genState = "error";
@@ -535,7 +588,7 @@
       buildStoryboard();
       renderRefs();
       renderScenes();
-      setStatus("Gambar referensi terpasang dan prompt diperbarui.");
+      setStatus("Foto referensi terpasang dan langsung tampil di Pratinjau Grid.");
     };
     reader.readAsDataURL(file);
   });
