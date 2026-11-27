@@ -30,7 +30,6 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: "Prompt tidak boleh kosong." });
     }
 
-    // Helper: ubah Data URL menjadi array byte untuk Cloudflare Vision
     function dataUrlToByteArray(dataUrl) {
       if (typeof dataUrl !== "string" || !dataUrl.includes(",")) return null;
       const b64 = dataUrl.split(",")[1];
@@ -39,8 +38,7 @@ export default async function handler(req, res) {
       return Array.from(new Uint8Array(buf));
     }
 
-    // Helper: ekstrak ciri visual nyata dari gambar yang di-upload user
-    async function describeUploadedImage(dataUrl, roleInstruction) {
+    async function describeUploadedImage(dataUrl, instruction) {
       const imageBytes = dataUrlToByteArray(dataUrl);
       if (!imageBytes) return "";
 
@@ -54,54 +52,51 @@ export default async function handler(req, res) {
           "Content-Type": "application/json"
         },
         body: JSON.stringify({
-          prompt: roleInstruction,
+          prompt: instruction,
           image: imageBytes,
-          max_tokens: 140
+          max_tokens: 150
         })
       });
 
       if (!vRes.ok) return "";
       const vJson = await vRes.json().catch(() => null);
-      const desc = vJson?.result?.response || vJson?.result?.description || "";
-      return typeof desc === "string" ? desc.replace(/\s+/g, " ").trim() : "";
+      const text = vJson?.result?.response || vJson?.result?.description || "";
+      return typeof text === "string" ? text.replace(/\s+/g, " ").trim() : "";
     }
 
-    // Baca foto referensi yang di-upload secara paralel
-    const [charVisual, propVisual, bgVisual] = await Promise.all([
+    const [charDesc, propDesc, bgDesc] = await Promise.all([
       refs.char
         ? describeUploadedImage(
             refs.char,
-            "Describe the person/character in this image in concise English visual terms for an image generator: gender, age range, ethnicity, face features, hijab or hair style and color, and exact clothing color/style. Only physical appearance, no intro."
+            "Describe this person in concise English visual details: gender, approximate age, hijab or hair style and exact color, facial features, expression, and clothing color/style. Only visual facts."
           )
         : Promise.resolve(""),
       refs.prop
         ? describeUploadedImage(
             refs.prop,
-            "Describe the product or object in this image in concise English visual terms: container type, shape, material, colors, cap/pump style, and visual design. Only object appearance, no intro."
+            "Describe this skincare/product item in concise English visual details: bottle/jar/tube shape, material (glass/plastic/dropper/pump), exact colors of cap and body, label color layout, and size. Only visual facts."
           )
         : Promise.resolve(""),
       refs.bg
         ? describeUploadedImage(
             refs.bg,
-            "Describe the background/location in this image in concise English visual terms: setting type, furniture/elements, colors, and lighting mood. Only environment details, no intro."
+            "Describe this setting/background in concise English visual details: room or location type, key objects/surfaces, wall/table tones, and lighting style. Only environment facts."
           )
         : Promise.resolve("")
     ]);
 
-    const extractedRefBlocks = [];
-    if (charVisual) {
-      extractedRefBlocks.push(`EXACT CHARACTER APPEARANCE FROM UPLOADED PHOTO: ${charVisual}`);
-    }
-    if (propVisual) {
-      extractedRefBlocks.push(`EXACT PRODUCT APPEARANCE FROM UPLOADED PHOTO: ${propVisual}`);
-    }
-    if (bgVisual) {
-      extractedRefBlocks.push(`EXACT BACKGROUND SETTING FROM UPLOADED PHOTO: ${bgVisual}`);
-    }
+    const combinedRefLines = [];
+    if (charDesc) combinedRefLines.push(`- Character: ${charDesc}`);
+    if (propDesc) combinedRefLines.push(`- Product (skincare/serum): ${propDesc}`);
+    if (bgDesc)   combinedRefLines.push(`- Background/Setting: ${bgDesc}`);
 
-    const combinedPrompt = [
-      extractedRefBlocks.length ? extractedRefBlocks.join("\n") : "",
-      prompt.slice(0, 1400),
+    const fusionInstruction = combinedRefLines.length
+      ? `COMBINED REFERENCE COMPOSITION (fuse all uploaded references naturally into every panel):\n${combinedRefLines.join("\n")}\nEvery panel must combine the same character, the same product, and the same background setting coherently.`
+      : "";
+
+    const finalPrompt = [
+      fusionInstruction,
+      prompt.slice(0, 1350),
       `Aspect ratio: ${aspect}.`
     ].filter(Boolean).join("\n\n");
 
@@ -114,7 +109,7 @@ export default async function handler(req, res) {
         Authorization: `Bearer ${apiToken}`,
         "Content-Type": "application/json"
       },
-      body: JSON.stringify({ prompt: combinedPrompt })
+      body: JSON.stringify({ prompt: finalPrompt })
     });
 
     const contentType = (cfRes.headers.get("content-type") || "").toLowerCase();
@@ -131,26 +126,15 @@ export default async function handler(req, res) {
       const img = json?.result?.image ?? json?.image ?? null;
       if (typeof img === "string" && img.length > 0) {
         const dataUrl = img.startsWith("data:") ? img : `data:image/png;base64,${img}`;
-        return res.status(200).json({
-          image: dataUrl,
-          detectedRefs: { charVisual, propVisual, bgVisual }
-        });
+        return res.status(200).json({ image: dataUrl });
       }
-      return res.status(502).json({
-        error: "Respons JSON Cloudflare tidak berisi field gambar."
-      });
+      return res.status(502).json({ error: "Respons JSON Cloudflare tidak berisi gambar." });
     }
 
     const arrBuf = await cfRes.arrayBuffer();
     const base64 = Buffer.from(arrBuf).toString("base64");
-    const mime = contentType.includes("jpeg") || contentType.includes("jpg")
-      ? "image/jpeg"
-      : "image/png";
-
-    return res.status(200).json({
-      image: `data:${mime};base64,${base64}`,
-      detectedRefs: { charVisual, propVisual, bgVisual }
-    });
+    const mime = contentType.includes("jpeg") || contentType.includes("jpg") ? "image/jpeg" : "image/png";
+    return res.status(200).json({ image: `data:${mime};base64,${base64}` });
   } catch (err) {
     return res.status(500).json({
       error: `Handler error: ${err && err.message ? err.message : String(err)}`
